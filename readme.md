@@ -2,7 +2,7 @@
 
 This program synthesizes the sounds of thunder in various environments, allowing you to vary parameters such as distance to the strike, cloud height, and many more.
 
-- [thunder synthesizer](thunder-synthesiser.html)
+- [thunder synthesizer](https://richcaloggero.github.io/thunder/thunder-synthesizer.html)
 
 ## How the thunder synthesizer works
 
