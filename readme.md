@@ -1,12 +1,19 @@
-# How the thunder synthesizer works
+# Synthesize the sounds of thunder from fundamental physics (no samples used)
+
+This program synthesizes the sounds of thunder in various environments, allowing you to vary parameters such as distance to the strike, cloud height, and many more.
+
+- [thunder synthesizer](thunder-synthesiser.html)
+
+## How the thunder synthesizer works
 
 This page explains how the synthesizer makes thunder, one stage at a time. You need some school algebra and a little programming, but no background in acoustics.
+
+For a gentler start, [open the tutorial](lessons/index.html). Its lessons teach parts of this page step by step, with sounds.
 
 No recordings are used to make the sound. The program builds a lightning channel, works out the sound each small piece of it makes, and follows that sound through the air and around the landscape to your ears.
 
 Most sections end with an experiment you can try on the page, `thunder-synthesiser.html`. Press Alt+G to generate and play from anywhere on the page. Focus stays in the control you are changing, so you can compare settings quickly. Formulas are written in plain text and explained in words.
 
-For a gentler start, open the tutorial, `lessons/index.html`. Its lessons teach parts of this page step by step, with sounds.
 
 ## The whole process in brief
 
