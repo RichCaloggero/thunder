@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does distant thunder lose its crack?</title>
+<style>
+  :root{
+    --bg:#101318; --panel:#171c24; --line:#2c3542; --fg:#e8edf3;
+    --dim:#a9b6c6; --accent:#ffd479; --on-accent:#101318; --focus:#7fd4ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#fbfaf7; --panel:#ffffff; --line:#ccd3dc; --fg:#12161c;
+           --dim:#4c5766; --accent:#8a5a00; --on-accent:#ffffff; --focus:#0b5fa5; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0 auto; padding:1.25rem; max-width:44rem; background:var(--bg); color:var(--fg);
+    font:1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  h1{font-size:1.7rem; line-height:1.25; margin:0 0 .5rem}
+  h2{font-size:1.25rem; margin:2.5rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--line)}
+  a{color:var(--focus)}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+  button,input{font:inherit; border-radius:5px; border:1px solid var(--line); color:var(--fg)}
+  button{padding:.5rem .9rem; margin:.25rem .4rem .25rem 0; cursor:pointer; background:var(--panel)}
+  button:hover{border-color:var(--focus)}
+  button.play{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600}
+  input[type=number]{width:9rem; padding:.4rem .5rem; background:var(--bg)}
+  form{margin:1rem 0; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-radius:6px}
+  form label{display:block; font-weight:600}
+  form .field{margin-bottom:.7rem}
+  .hint{margin:0; color:var(--dim); font-size:.92rem}
+  [role=status]{margin:.4rem 0; min-height:1.6em; font-weight:600}
+  details{margin:.8rem 0}
+  summary{cursor:pointer; font-weight:600; color:var(--focus)}
+  figure{margin:1.2rem 0; padding:.2rem 1rem; border-left:4px solid var(--line)}
+  svg{display:block; width:100%; max-width:22rem; margin:1.2rem auto}
+  svg text{fill:var(--fg); font:15px system-ui,sans-serif}
+  nav ul{display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; margin:0 0 1.2rem; padding:0; list-style:none}
+</style>
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../thunder-synthesiser.html">Thunder synthesizer</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>Why does distant thunder lose its crack?</h1>
+<p>
+  Close lightning cracks. The same lightning heard from far away only rumbles.
+  <a href="why-thunder-is-deep.html">The second lesson</a> gave one reason: pulses stretch as they travel. This
+  lesson is about the bigger one. The air soaks up high notes on the way.
+</p>
+<p>You need to know how percentages work. The lesson explains decibels as it goes.</p>
+<p>
+  Headphones help, because small speakers lose low notes. Press a play button to start a sound,
+  and press it again to stop it early.
+</p>
+
+<h2>Step 1: spreading out is fair to every note</h2>
+<p>
+  Sound spreads over a wider and wider area as it travels, so it gets weaker. The rule is simple:
+  <strong>twice the distance, half the pressure</strong>.
+</p>
+<p>
+  This plays the scattered pulses from lesson 2 as if from 1,000 metres, then 2,000, then 4,000, with spreading and nothing
+  else.
+</p>
+<button type="button" class="play" data-sound="spread">Play three distances, spreading only</button>
+<p role="status" id="spread-status"></p>
+<p>
+  Each one is quieter, but the crackle is just as sharp. Spreading treats high and low notes alike, so it cannot
+  be what takes away the crack.
+</p>
+
+<h2>Step 2: the air takes a share</h2>
+<p>
+  Air also turns a little of the sound into heat. It takes a fixed <em>share</em> for each kilometre, and the
+  share is much bigger for high notes. In air at 18 degrees Celsius and 70 per cent humidity:
+</p>
+<ul>
+  <li>A low note of 125 hertz keeps 96 per cent of its pressure each kilometre.</li>
+  <li>A high note of 2,000 hertz keeps only 36 per cent.</li>
+</ul>
+<p>
+  After one kilometre the high note has 36 per cent left. Ignore spreading for now. What percentage is left after
+  two kilometres?
+</p>
+<form data-guess="left" novalidate>
+  <div class="field">
+    <label for="left">Your answer, per cent</label>
+    <input type="number" id="left" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="left-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>The second kilometre keeps 36 per cent of what the first one left.</li>
+    <li>0.36 times 0.36 is 0.13, which is 13 per cent.</li>
+    <li>Carry on multiplying by 0.36: 4.7 per cent after three kilometres, and 1.7 per cent after four.</li>
+  </ol>
+</details>
+<p>
+  Losing the same share again and again is called <strong>exponential decay</strong>. It is quick at first, then
+  slower, and it never quite reaches zero.
+</p>
+<p>Each button plays five beeps: at the start, then after one, two, three and four kilometres of air.</p>
+<button type="button" class="play" data-sound="high">Play five high beeps, 2,000 hertz</button>
+<p role="status" id="high-status"></p>
+<button type="button" class="play" data-sound="low">Play five low beeps, 125 hertz</button>
+<p role="status" id="low-status"></p>
+
+<h2>Step 3: decibels turn multiplying into adding</h2>
+<p>
+  Multiplying by 0.36 over and over is awkward. In lesson 2 a logarithm turned multiplying into adding, and
+  <strong>decibels</strong> use the same trick. Every time the pressure is multiplied by some number, you add or take away
+  a fixed number of decibels:
+</p>
+<ul>
+  <li>Half the pressure is 6 decibels less.</li>
+  <li>A tenth of the pressure is 20 decibels less.</li>
+  <li>36 per cent of the pressure is 8.8 decibels less.</li>
+</ul>
+<p>
+  So the high note loses 8.8 decibels for each kilometre of air. Four kilometres cost 4 times 8.8, which is 35 decibels.
+  The low note loses only 0.35 decibels each kilometre, or 1.4 over the same trip.
+</p>
+<p>
+  Now put both causes together. You move from 1,000 metres away to 4,000 metres away. How many decibels does the
+  2,000 hertz note lose, counting spreading and air?
+</p>
+<form data-guess="total" novalidate>
+  <div class="field">
+    <label for="total">Your answer, in decibels</label>
+    <input type="number" id="total" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="total-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>Spreading: from 1,000 to 4,000 metres the distance doubles twice. That is 2 times 6, or 12 decibels.</li>
+    <li>Air: the sound crosses 3 more kilometres. That is 3 times 8.8, or 26.4 decibels.</li>
+    <li>Add them: 38.4 decibels.</li>
+  </ol>
+  <p>The 125 hertz note loses the same 12 for spreading, but only about 1 for the air: 13 decibels in all.</p>
+</details>
+<p>The two notes set out together, but the high one ends up 25 decibels further down.</p>
+
+<h2>Step 4: which notes survive?</h2>
+<figure>
+  <figcaption>
+    <p>
+      A bar chart of six notes, from low on the left to high on the right. Each bar shows how much of the note's pressure is left
+      after 4 kilometres of air, leaving out spreading. The bars shrink quickly from left to right:
+    </p>
+    <ul>
+      <li>125 hertz: 85 per cent left</li>
+      <li>250 hertz: 59 per cent</li>
+      <li>500 hertz: 30 per cent</li>
+      <li>1,000 hertz: 12 per cent</li>
+      <li>2,000 hertz: 1.7 per cent</li>
+      <li>4,000 hertz: almost nothing, about 1 part in 70,000</li>
+    </ul>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 235">
+    <line x1="15" y1="30" x2="315" y2="30" stroke="var(--line)" stroke-dasharray="4 4"/>
+    <text x="315" y="22" text-anchor="end">100% = nothing lost</text>
+    <g fill="var(--focus)">
+      <path d="M28 180V56.5Q28 52.5 32 52.5H48Q52 52.5 52 56.5V180Z"/>
+      <path d="M78 180V95.5Q78 91.5 82 91.5H98Q102 91.5 102 95.5V180Z"/>
+      <path d="M128 180V139Q128 135 132 135H148Q152 135 152 139V180Z"/>
+      <path d="M178 180V166Q178 162 182 162H198Q202 162 202 166V180Z"/>
+      <rect x="228" y="177.4" width="24" height="2.6"/>
+    </g>
+    <line x1="15" y1="180" x2="315" y2="180" stroke="var(--dim)"/>
+    <g text-anchor="middle">
+      <text x="40" y="47">85%</text><text x="90" y="86">59%</text><text x="140" y="129">30%</text>
+      <text x="190" y="156">12%</text><text x="240" y="171">1.7%</text><text x="290" y="171">0%</text>
+      <text x="40" y="200">125</text><text x="90" y="200">250</text><text x="140" y="200">500</text>
+      <text x="190" y="200">1,000</text><text x="240" y="200">2,000</text><text x="290" y="200">4,000</text>
+      <text x="165" y="224">frequency in hertz</text>
+    </g>
+  </svg>
+</figure>
+<p>
+  A crack is made of high notes, because a sudden jump in pressure needs them. Take them away and the sharp corners of each
+  pulse are rounded off. What remains is the rumble.
+</p>
+<p>
+  This plays the same scattered pulses four times: at the channel, then through 1,000, 4,000 and 16,000 metres of air.
+  They are played equally loud, and the pulses are not stretched, so the only thing that changes is what the air has taken.
+</p>
+<button type="button" class="play" data-sound="thunder">Play through more and more air</button>
+<p role="status" id="thunder-status"></p>
+<p>
+  <strong>Distant thunder loses its crack because the crack is made of high notes, and the air takes those first.</strong>
+</p>
+<details>
+  <summary>Puzzle: how far must each note go for the air to take 60 decibels, leaving a thousandth of the pressure?</summary>
+  <ul>
+    <li>2,000 hertz: 60 divided by 8.8 is 6.8 kilometres.</li>
+    <li>125 hertz: 60 divided by 0.35 is about 170 kilometres.</li>
+  </ul>
+  <p>
+    You would not hear thunder at 170 kilometres. Spreading weakens it, and the air usually bends its path up over your head
+    long before that.
+  </p>
+</details>
+
+<h2>Step 5: why the high notes?</h2>
+<p>
+  Each time a sound wave squeezes the air, the air warms slightly, and when it stretches, the air cools. The exchange is not
+  perfect. Some energy is lost to friction, and some sets the oxygen and nitrogen molecules vibrating, which give it
+  back too late to help the wave. That energy ends up as heat.
+</p>
+<p>
+  A 2,000 hertz note squeezes the air 2,000 times each second, and a 125 hertz note only 125 times. More squeezes in every
+  kilometre means more chances to lose energy.
+</p>
+
+<h3>Damp air or dry air?</h3>
+<p>
+  Water vapour changes how quickly those molecules pass their vibrations on. So here is a guess to make: does thunder keep
+  more of its high notes in damp air, or in dry air? Decide, then listen. This plays 4,000 metres of air at 70 per cent
+  humidity, then 4,000 metres at 10 per cent.
+</p>
+<button type="button" class="play" data-sound="dry">Play damp air, then dry air</button>
+<p role="status" id="dry-status"></p>
+<details>
+  <summary>Show the answer</summary>
+  <p>
+    Damp air keeps more of them, which surprises many people. Over 4 kilometres, a 1,000 hertz note loses 18 decibels at 70 per
+    cent humidity, but 63 decibels at 10 per cent.
+  </p>
+  <p>
+    A little water vapour helps the molecules hand their energy back in step with the wave. In very dry air
+    they fall behind, just at the notes our ears hear best.
+  </p>
+</details>
+
+<h2>Try your own numbers</h2>
+<p>
+  Press Enter in either box to play two seconds of scattered pulses. You stay in the box, so you can change the number
+  and listen again. The result tells you what the air took from a low, a middle and a high note.
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="dist">Distance, in metres</label>
+    <input type="number" id="dist" min="0" max="20000" step="500" value="4000" aria-describedby="dist-hint">
+    <p class="hint" id="dist-hint">0 to 20,000</p>
+  </div>
+  <div class="field">
+    <label for="humidity">Humidity, per cent</label>
+    <input type="number" id="humidity" min="1" max="100" step="1" value="70" aria-describedby="humidity-hint">
+    <p class="hint" id="humidity-hint">1 to 100</p>
+  </div>
+  <button type="submit" class="play">Play my air</button>
+  <p role="status" id="own-status"></p>
+</form>
+
+<h2>The three lessons together</h2>
+<ul>
+  <li><strong>How long</strong> thunder lasts comes from the size of the lightning, because its far parts are heard later.</li>
+  <li><strong>How deep</strong> it is comes from the size of the bang, because sound takes time to cross it.</li>
+  <li><strong>How dull</strong> it is comes from the distance, because the air takes high notes first.</li>
+</ul>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>The absorption figures come from an international standard, ISO 9613-1, which is based on careful measurements.</li>
+  <li>Real air is not the same all the way. Temperature and humidity change with height, and this lesson uses one value of each.</li>
+  <li>The description of the molecules in step 5 is simplified, but the figures are not.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  Moving air and echoes also blur the pulses into one another, and that is what turns a crackle into a roll. The
+  <a href="../thunder-synthesiser.html">thunder synthesizer</a> includes both. To hear distance at work there, choose "Close strike",
+  set the level mode to automatic, then compare 0.5 kilometres with 10.
+</p>
+<p>
+  Next lesson: <a href="why-thunder-rolls.html">What turns a crackle into a roll?</a>
+</p>
+
+</main>
+
+<script>
+/* The physics and the sound, with no page or audio code, so that test/lesson3-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var PULSE = 0.00328;                                   // the 100 kilojoule pulse from lesson 2, in seconds
+  var TEMP = 18, HUMIDITY = 70;                          // degrees Celsius, per cent
+
+  // Decibels lost over a distance in metres. This is the ISO 9613-1 formula at normal air pressure,
+  // the same one the synthesizer uses. frO and frN are the rates at which oxygen and nitrogen
+  // molecules can pass on their vibrations; notes near those rates lose most in each wave.
+  function loss(f, humidity, metres) {
+    var T = TEMP + 273.15, t = T / 293.15;
+    var h = humidity * Math.pow(10, -6.8346 * Math.pow(273.16 / T, 1.261) + 4.6151);     // water vapour, per cent of molecules
+    var frO = 24 + 4.04e4 * h * (0.02 + h) / (0.391 + h);
+    var frN = Math.pow(t, -0.5) * (9 + 280 * h * Math.exp(-4.170 * (Math.pow(t, -1 / 3) - 1)));
+    return metres * 8.686 * f * f * (1.84e-11 * Math.sqrt(t) + Math.pow(t, -2.5) * (
+      0.01275 * Math.exp(-2239.1 / T) / (frO + f * f / frO) + 0.1068 * Math.exp(-3352.0 / T) / (frN + f * f / frN)));
+  }
+  function share(decibels) { return Math.pow(10, -decibels / 20); }        // the part of the pressure that is left
+
+  function random(a) {                                   // repeatable random numbers from 0 to 1
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Fast Fourier transform: turns samples into the strength of each frequency, and back again.
+  function fft(re, im, back) {
+    var n = re.length, i, j, k, t;
+    for (i = 1, j = 0; i < n; i++) {
+      for (k = n >> 1; j & k; k >>= 1) j ^= k;
+      j ^= k;
+      if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (var half = 1; half < n; half *= 2) for (k = 0; k < half; k++) {
+      var a = (back ? 1 : -1) * Math.PI * k / half, c = Math.cos(a), s = Math.sin(a);
+      for (i = k; i < n; i += 2 * half) {
+        j = i + half;
+        var x = re[j] * c - im[j] * s, y = re[j] * s + im[j] * c;
+        re[j] = re[i] - x; im[j] = im[i] - y; re[i] += x; im[i] += y;
+      }
+    }
+    if (back) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+
+  // 600 N-shaped pulses at random times in two seconds, as in lesson 2.
+  function scatter(fs) {
+    var T = PULSE * fs, out = new Float32Array(Math.ceil(2.1 * fs)), rnd = random(11);
+    for (var n = 0; n < 600; n++) {
+      var t0 = (0.05 + rnd() * 2) * fs, strength = 0.5 + rnd();
+      for (var i = Math.ceil(t0); i < t0 + T && i < out.length; i++) {
+        var x = (i - t0) / T;
+        out[i] += strength * (1 - 2 * x) * Math.min(1, x / 0.05, (1 - x) / 0.05);
+      }
+    }
+    return out;
+  }
+
+  // Weakens each frequency by the air's loss over the distance.
+  function throughAir(x, fs, metres, humidity) {
+    var n = 1; while (n < x.length + fs * 0.1) n *= 2;
+    var re = new Float64Array(n), im = new Float64Array(n), i;
+    re.set(x);
+    fft(re, im);
+    for (i = 0; i < n; i++) { var g = share(loss(Math.min(i, n - i) * fs / n, humidity, metres)); re[i] *= g; im[i] *= g; }
+    fft(re, im, true);
+    return Float32Array.from(re.subarray(0, x.length));
+  }
+  function level(x) {                                    // sets the same average level each time
+    var sum = 0, peak = 0, i;
+    for (i = 0; i < x.length; i++) { sum += x[i] * x[i]; peak = Math.max(peak, Math.abs(x[i])); }
+    var g = Math.min(0.12 / Math.sqrt(sum / x.length), 0.9 / peak);
+    return x.map(function (v) { return v * g; });
+  }
+  function air(fs, metres, humidity) { return level(throughAir(scatter(fs), fs, metres, humidity)); }
+
+  function beeps(fs, hz) {                               // at 0, 1, 2, 3 and 4 kilometres
+    return [0, 1, 2, 3, 4].map(function (km) {
+      var g = 0.4 * share(loss(hz, HUMIDITY, km * 1000)), n = Math.round(0.4 * fs), fade = 0.02 * fs;
+      return Float32Array.from({ length: n }, function (v, i) { return g * Math.min(1, i / fade, (n - i) / fade) * Math.sin(2 * Math.PI * hz * i / fs); });
+    });
+  }
+
+  var SOUNDS = {
+    spread: function (fs) { return [1, 0.5, 0.25].map(function (g) { return level(scatter(fs)).map(function (v) { return v * g; }); }); },
+    high: function (fs) { return beeps(fs, 2000); },
+    low: function (fs) { return beeps(fs, 125); },
+    thunder: function (fs) { return [0, 1000, 4000, 16000].map(function (d) { return air(fs, d, HUMIDITY); }); },
+    dry: function (fs) { return [air(fs, 4000, 70), air(fs, 4000, 10)]; },
+    own: function (fs, o) { return [air(fs, o.distance, o.humidity)]; }
+  };
+  // Joins the parts of a sound, with a pause before each.
+  function render(name, fs, options) {
+    var parts = SOUNDS[name](fs, options), at = [], n = 0;
+    parts.forEach(function (p, i) { n += Math.round((i ? 0.5 : 0.25) * fs); at.push(n); n += p.length; });
+    var out = new Float32Array(n + Math.round(0.2 * fs));
+    parts.forEach(function (p, i) { out.set(p, at[i]); });
+    return { samples: out, parts: parts };
+  }
+
+  // Questions: the answer, how close is close enough, and a hint for each likely slip.
+  var QUESTIONS = {
+    left: { answer: 13, near: 0.6, yes: 'Yes, 13 per cent.', no: 'Not quite. The second kilometre keeps 36 per cent of what the first one left.', slips: [
+      [0.13, 'That is right as a fraction. As a percentage it is 13.'],
+      [0, 'You took 64 per cent away twice. The second kilometre takes 64 per cent of what is left, not of what you started with.'],
+      [18, 'That is half of 36. The second kilometre keeps 36 per cent of it, not half.'],
+      [72, 'You added. The sound gets weaker, so multiply 0.36 by 0.36 instead.'],
+      [64, 'That is what the first kilometre takes away. How much is left after the second?']] },
+    total: { answer: 38.4, near: 0.6, yes: 'Yes, about 38 decibels.', no: 'Not quite. Work out the spreading and the air separately, then add the two.', slips: [
+      [26.4, 'That is the air alone. Add the spreading: 6 decibels for each doubling of distance.'],
+      [12, 'That is the spreading alone. Add 8.8 decibels for each extra kilometre of air.'],
+      [47.2, 'You counted 4 kilometres of air. From 1,000 to 4,000 metres is only 3 more.'],
+      [35.2, 'That is 4 kilometres of air and no spreading. The move adds only 3 kilometres, and spreading counts too.'],
+      [32.4, 'You counted one doubling. The distance doubles twice: 1,000 to 2,000, then 2,000 to 4,000.'],
+      [44.4, 'You counted 6 decibels for each kilometre. Spreading costs 6 for each doubling, and there are two.']] }
+  };
+  function judge(which, x) {
+    var q = QUESTIONS[which];
+    if (!isFinite(x)) return 'Type a number first.';
+    if (Math.abs(x - q.answer) <= q.near) return q.yes;
+    for (var i = 0; i < q.slips.length; i++) if (Math.abs(x - q.slips[i][0]) <= 0.02 * q.slips[i][0]) return q.slips[i][1];
+    return q.no;
+  }
+
+  return { loss: loss, render: render, judge: judge };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script>
+(function () {
+  'use strict';
+  var ctx = null, current = null;
+  function el(id) { return document.getElementById(id); }
+
+  function stop() {
+    if (!current) return;
+    current.src.onended = null;
+    current.src.stop();
+    current = null;
+  }
+
+  function report(name, o) {
+    if (name !== 'own') return 'Finished.';
+    return 'Finished. The air took ' + [125, 500, 2000].map(function (f) {
+      return Lesson.loss(f, o.humidity, o.distance).toFixed(1) + ' decibels from ' + f.toLocaleString('en-GB') + ' hertz';
+    }).join(', ') + '.';
+  }
+
+  // Nothing is announced when a sound starts, so that speech does not cover it.
+  function play(name, options) {
+    var key = JSON.stringify([name, options]), status = el(name + '-status');
+    var same = current && current.key === key;
+    if (current && current.status !== status) current.status.textContent = '';
+    stop();
+    if (same) { status.textContent = 'Stopped.'; return; }
+    status.textContent = '';
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    var r = Lesson.render(name, ctx.sampleRate, options);
+    var buf = ctx.createBuffer(1, r.samples.length, ctx.sampleRate), src = ctx.createBufferSource();
+    buf.getChannelData(0).set(r.samples);
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.onended = function () { current = null; status.textContent = report(name, options); };
+    current = { src: src, key: key, status: status };
+    src.start();
+  }
+
+  document.querySelectorAll('button[data-sound]').forEach(function (b) {
+    b.addEventListener('click', function () { play(b.dataset.sound); });
+  });
+  document.querySelectorAll('form[data-guess]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = f.dataset.guess, status = el(id + '-status'), text = Lesson.judge(id, el(id).valueAsNumber);
+      status.textContent = '';                           // so that a repeated message is spoken again
+      setTimeout(function () { status.textContent = text; }, 50);
+    });
+  });
+  function read(id) {
+    var e = el(id), v = e.valueAsNumber;
+    if (!isFinite(v)) v = +e.defaultValue;
+    v = Math.min(+e.max, Math.max(+e.min, v));
+    if (e.valueAsNumber !== v) e.value = v;
+    return v;
+  }
+  el('own').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    play('own', { distance: read('dist'), humidity: read('humidity') });
+  });
+})();
+</script>
+</body>
+</html>

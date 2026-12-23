@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>how-it-works</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<h1 id="how-the-thunder-synthesizer-works">How the thunder synthesizer
+works</h1>
+<p>This page explains how the synthesizer makes thunder, one stage at a
+time. You need some school algebra and a little programming, but no
+background in acoustics.</p>
+<p>No recordings are used to make the sound. The program builds a
+lightning channel, works out the sound each small piece of it makes, and
+follows that sound through the air and around the landscape to your
+ears.</p>
+<p>Most sections end with an experiment you can try on the page,
+<code>thunder-synthesiser.html</code>. Press Alt+G to generate and play
+from anywhere on the page. Focus stays in the control you are changing,
+so you can compare settings quickly. Formulas are written in plain text
+and explained in words.</p>
+<h2 id="the-whole-process-in-brief">The whole process in brief</h2>
+<ol type="1">
+<li>Draw a random, crooked lightning channel in three dimensions.</li>
+<li>Cut it into thousands of short elements, each a few metres
+long.</li>
+<li>Give each element one short pressure pulse.</li>
+<li>Work out when each pulse reaches the listener, and how strong and
+how long it is by then.</li>
+<li>Blur the pulses with air turbulence, and remove the high frequencies
+that the air absorbs.</li>
+<li>Add the sound scattered back by the landscape.</li>
+<li>Reduce the very lowest frequencies and play the result.</li>
+</ol>
+<p>All of this is in the first script block of the page, in an object
+called <code>ThunderCore</code>. It is ordinary JavaScript that fills an
+array with numbers. The Web Audio part of the browser only plays the
+finished array.</p>
+<h2 id="stage-1-the-lightning-channel">Stage 1: the lightning
+channel</h2>
+<p><strong>In the code:</strong> <code>buildChannel</code> and
+<code>refine</code></p>
+<p>A cloud-to-ground flash has three parts here:</p>
+<ul>
+<li>a main channel from the ground up to the cloud base</li>
+<li>branches off the main channel</li>
+<li>long, mostly horizontal leaders spreading through the cloud</li>
+</ul>
+<p>The path is a random walk. It moves in steps of 40 metres, and each
+step turns by a random angle and is then pulled gently towards the
+general direction of travel. The “Tortuosity” control sets the size of
+the turns.</p>
+<p>Real lightning is crooked at every scale, so each 40-metre step is
+then roughened by midpoint displacement. Find the middle of the step,
+push it sideways by a random amount, and repeat with each half. Four
+rounds turn one step into 16 elements. The same method is used to draw
+fractal mountains and coastlines.</p>
+<p>A flash usually has several return strokes a few hundredths of a
+second apart. Later strokes re-use the main channel, more weakly, and
+light up new leaders in the cloud. Each stroke is calculated separately.
+If strokes were copies of one another, the ear would notice the
+repeat.</p>
+<h3 id="why-thunder-lasts-so-long">Why thunder lasts so long</h3>
+<p>Lightning is over in a fraction of a second. Thunder lasts because
+sound from the far parts of the channel takes longer to reach you:</p>
+<pre><code>arrival time = distance / speed of sound
+
+speed of sound = 331.3 * sqrt(1 + temperature / 273.15)      in m/s, temperature in Celsius</code></pre>
+<p>At 18 degrees the speed is about 342 metres per second.</p>
+<p>Take a straight, vertical channel 2,200 metres high, 1,000 metres
+away. Pythagoras gives the distance to its top:</p>
+<pre><code>sqrt(1000^2 + 2200^2) = 2417 metres</code></pre>
+<p>The top is 1,417 metres further away than the bottom, so the sound
+lasts 1417 / 342 = 4.1 seconds.</p>
+<p>Move the same channel 4,000 metres away. Its top is now 4,565 metres
+away, only 565 metres further than the bottom, and the sound lasts 1.7
+seconds. The same vertical channel makes longer thunder when it is
+closer.</p>
+<p><strong>Try it</strong></p>
+<ol type="1">
+<li>Start from “A few kilometres away”.</li>
+<li>Set these to zero: tortuosity, branches, micro-tortuosity, channel
+length inside the cloud, turbulence, lapse rate, landscape reverberation
+and ground reflection.</li>
+<li>Set return strokes to 1 and cloud base height to 2200.</li>
+<li>Generate at 1 km, then at 4 km.</li>
+</ol>
+<p>The test tools measured 4.2 seconds and 1.6 seconds, close to the
+sums above. This bare rod also sounds nothing like thunder, which shows
+how much the remaining stages do.</p>
+<h2 id="stage-2-the-pulse-from-each-element">Stage 2: the pulse from
+each element</h2>
+<p><strong>In the code:</strong> <code>addNWave</code>, and the first
+part of <code>render</code></p>
+<p>The stroke heats the channel so quickly that the air explodes outward
+as a shock wave. The shock expands until it has used up its energy
+pushing back the surrounding air. The distance at which this happens is
+the relaxation radius:</p>
+<pre><code>relaxation radius = sqrt(energy per metre / (pi * air pressure))</code></pre>
+<p>This comes from work by Arthur Few in the 1960s. The formula says
+that a cylinder of air of that radius, multiplied by air pressure,
+equals the energy released in each metre of channel.</p>
+<p>For 100 kilojoules per metre and normal air pressure of 101,325
+pascals, the radius is 0.56 metres.</p>
+<p>The pulse lasts about as long as sound takes to cross twice that
+radius:</p>
+<pre><code>pulse length = 2 * relaxation radius / speed of sound</code></pre>
+<p>Here that is 3.3 milliseconds.</p>
+<p>The pulse is called an N-wave because a graph of its pressure looks
+like a capital letter N. Pressure jumps up almost instantly, falls
+steadily through normal to below normal, then recovers. The area above
+normal equals the area below it, because a sound wave pushes the air as
+much as it pulls it.</p>
+<p>A steep jump contains high frequencies. A long pulse contains low
+ones. More energy means a larger radius, a longer pulse and a deeper
+sound.</p>
+<p><strong>Try it:</strong> set the energy to 10, then 1000. The second
+is louder and deeper. To compare the pitch alone, set the level mode to
+automatic.</p>
+<h3 id="claps-and-rumbles">Claps and rumbles</h3>
+<p>An element side-on to you is all at nearly the same distance, so its
+sound arrives together and is sharp. An element pointing at you has one
+end further away, so its sound is spread out. For an element of length L
+at angle A to your line of sight:</p>
+<pre><code>spread in time = L * cos(A) / speed of sound</code></pre>
+<p>The same is true of the whole channel. Where a long stretch happens
+to be side-on, thousands of pulses arrive together and you hear a clap.
+Where it runs towards or away from you, they are strung out into a
+rumble.</p>
+<h2 id="stage-3-the-journey-through-the-air">Stage 3: the journey
+through the air</h2>
+<h3 id="spreading-out">Spreading out</h3>
+<p>Sound pressure falls in proportion to distance. Twice as far means
+half the pressure, which is 6 decibels less.</p>
+<h3 id="getting-longer">Getting longer</h3>
+<p>The pulse begins as a weak shock, and weak shocks stretch as they
+travel. The model uses this rule, with distance and radius in
+metres:</p>
+<pre><code>stretch = 1 + 0.25 * ln(1 + distance / (100 * relaxation radius))</code></pre>
+<p>At 4 kilometres this is about 2, so the pulse is twice as long and
+its pitch is an octave lower. The logarithm means the stretching slows
+down with distance. This rule was chosen to give plausible pulse
+lengths. It is not a full solution of the shock equations.</p>
+<h3 id="absorption">Absorption</h3>
+<p><strong>In the code:</strong> <code>absorption</code></p>
+<p>Air turns some sound into heat, and takes far more from high
+frequencies than low ones. The program uses the international standard
+formula, ISO 9613-1, which depends on temperature and humidity.</p>
+<p>At 18 degrees and 70 per cent humidity, after 4 kilometres:</p>
+<ul>
+<li>125 Hz loses 1.4 decibels</li>
+<li>500 Hz loses 10.5 decibels</li>
+<li>2,000 Hz loses 35 decibels</li>
+</ul>
+<p>This is the main reason distant thunder is a low rumble. Dry air
+absorbs even more: at 10 per cent humidity, 1,000 Hz loses 63 decibels
+over that distance instead of 18.</p>
+<p><strong>Try it:</strong> load “Close strike”, set the level mode to
+automatic, and generate at 0.5 km, then at 10 km. Next, compare humidity
+10 with humidity 90 at 4 km. That difference is smaller, and lies in the
+crackle at the top of the sound.</p>
+<h3 id="the-acoustic-shadow">The acoustic shadow</h3>
+<p>Air is normally cooler higher up, and sound travels more slowly in
+cooler air. This bends sound upwards, so sound from low parts of a
+distant channel passes over your head. The height of the silent zone is
+roughly:</p>
+<pre><code>shadow height = distance^2 / (2 * radius of the curved path)</code></pre>
+<p>With the usual cooling of 6.5 degrees per kilometre, the radius is
+about 87 kilometres. The shadow is only 92 metres high at 4 kilometres,
+but 1,670 metres high at 17 kilometres. This is why you often see
+distant lightning without hearing it.</p>
+<p><strong>Try it:</strong> use “Inversion, carries far”, then change
+the lapse rate from −4 to 6.5. Leave the level mode on physical. The
+second is about 10 decibels quieter.</p>
+<h2 id="stage-4-joining-the-pulses-together">Stage 4: joining the pulses
+together</h2>
+<p>This stage fixed the main fault in the earlier version, where each
+pulse could be heard separately.</p>
+<h3 id="the-main-idea-convolution">The main idea: convolution</h3>
+<p>Clap your hands once in a large hall and record what comes back. That
+recording is the hall’s <strong>impulse response</strong>, its answer to
+one very short sound.</p>
+<p>Any sound can be treated as a long row of tiny claps, one per audio
+sample, each with its own strength. To hear that sound in the hall,
+start a copy of the impulse response at every sample, scale it by that
+sample’s strength, and add all the copies. This is
+<strong>convolution</strong>.</p>
+<p>In code, the direct method is two nested loops:</p>
+<pre><code>for each input sample i
+    for each impulse response sample j
+        output[i + j] += input[i] * response[j]</code></pre>
+<p>For thunder that is hundreds of billions of multiplications. The
+<strong>fast Fourier transform</strong>, or FFT, gives a shortcut. It
+converts a signal into its list of frequencies. In that form,
+convolution becomes one multiplication per frequency. The program
+transforms both signals, multiplies them, and transforms back. That
+takes about a second.</p>
+<h3 id="turbulence">Turbulence</h3>
+<p><strong>In the code:</strong> the part of <code>render</code> that
+uses <code>scTau</code> and <code>frac</code></p>
+<p>Moving pockets of warm and cool air scatter part of each pulse. The
+scattered part arrives late, by many slightly different routes.</p>
+<p>The program convolves the sound with a short burst of random noise
+that dies away. The burst lasts longer for sound that has travelled
+further:</p>
+<pre><code>fade time = turbulence * 22 milliseconds * sqrt(distance in km)</code></pre>
+<p>At 4 kilometres and turbulence 0.8, that is 35 milliseconds. Pulses
+only a few milliseconds long now overlap. More of the sound is scattered
+at greater distances and higher frequencies.</p>
+<p>Why noise? The scattered copies arrive at so many unrelated times
+that nothing regular is left. Adding up many unrelated small effects
+gives random noise. In statistics this is the <strong>central limit
+theorem</strong>.</p>
+<h3 id="the-landscape">The landscape</h3>
+<p><strong>In the code:</strong> <code>buildEnvironment</code> and
+<code>applyEnvironment</code></p>
+<p>Ground, trees and hills also return sound. The program builds an
+impulse response for the landscape in four steps:</p>
+<ol type="1">
+<li>Scatter 3,000 patches of terrain at random around the listener, plus
+a few large features such as hill faces or walls.</li>
+<li>For each one, work out how much further the sound travels by that
+route, and so how late and how weak it is.</li>
+<li>Add a field for sound that has been scattered many times. It builds
+up slowly and then dies away slowly, with the high notes fading
+first.</li>
+<li>This gives an amount of energy for each moment and each octave of
+pitch. Use it to shape random noise.</li>
+</ol>
+<p>Estimating something by adding up many random samples, as in step 2,
+is called a <strong>Monte Carlo method</strong>.</p>
+<p>The two ears get slightly different noise. Low notes stay almost the
+same in both ears, because their waves are much longer than the width of
+a head. High notes differ, and this gives a sense of space.</p>
+<h3 id="why-the-earlier-reverb-sounded-artificial">Why the earlier
+reverb sounded artificial</h3>
+<p>The earlier version used eight delay lines that fed back into one
+another. This is a common way to imitate a room. In a room the delays
+are short and the echoes quickly become too dense to hear apart. To
+imitate a landscape, the delays were stretched to as much as 0.85
+seconds, so each pulse came back as separate, regular echoes. Shaped
+noise has no fixed delays, so nothing repeats.</p>
+<p><strong>Try it</strong></p>
+<ol type="1">
+<li>Load “A few kilometres away”, and set turbulence and landscape
+reverberation to 0. You will hear separate cracks.</li>
+<li>Set turbulence back to 0.8. Each crack becomes a softer burst.</li>
+<li>Set landscape reverberation back to 1. The bursts join into rolling
+thunder.</li>
+</ol>
+<p>Changing one control at a time keeps the same seed, so you are always
+hearing the same flash. Loading a preset picks a new seed.</p>
+<h2 id="stage-5-finishing">Stage 5: finishing</h2>
+<ul>
+<li>A softened, slightly later copy of each pulse imitates the
+reflection from the ground.</li>
+<li>Sound from the left reaches the left ear slightly earlier and
+slightly louder.</li>
+<li>Frequencies below about 19 Hz are reduced, because they use up
+loudness without being heard.</li>
+<li>By default the level is physical: full digital volume stands for 120
+decibels, so distant thunder is quiet. A very close strike can go over
+that limit, and its loudest moments are then squashed, which distorts
+them. Lower the output gain to avoid this.</li>
+</ul>
+<h2 id="how-the-result-was-checked">How the result was checked</h2>
+<p>The same measurements were made on real recordings and on the
+synthesizer. The scripts are in the <code>test</code> folder, and
+<code>test/README.md</code> explains each measurement and how to run
+them.</p>
+<p>Three measurements for the preset “A few kilometres away”, with one
+fixed seed:</p>
+<ul>
+<li><strong>Repetition score.</strong> Looks for any part of the sound
+that repeats after 30 to 900 milliseconds. The earlier version scored
+0.44 and this one 0.10. Most of the recordings score between 0.04 and
+0.09.</li>
+<li><strong>Duration above the noise.</strong> The earlier version gave
+3 seconds and this one gives 11. The recordings run from 4 to 44
+seconds, and the longest probably contains several flashes.</li>
+<li><strong>Level from 320 to 640 Hz, compared with the loudest
+octave.</strong> The earlier version was 28 decibels down and this one
+is 14. The cleanest recording is 7 decibels down.</li>
+</ul>
+<h2 id="what-is-physics-and-what-is-judgement">What is physics and what
+is judgement</h2>
+<p>These parts follow established physics or simple geometry:</p>
+<ul>
+<li>arrival times and distances</li>
+<li>the relaxation radius</li>
+<li>air absorption</li>
+<li>the height of the acoustic shadow</li>
+<li>the arrival times of sound from the landscape</li>
+</ul>
+<p>These parts are reasonable shapes with strengths chosen by judgement,
+or by comparison with recordings:</p>
+<ul>
+<li>how strong the turbulence effect is, and how it grows with
+distance</li>
+<li>how much sound each landscape returns, and for how long</li>
+<li>the pulse-stretching rule</li>
+<li>how much the strength varies along the channel</li>
+<li>how much weaker the sound is inside the acoustic shadow</li>
+<li>overall loudness, which is an estimate only</li>
+</ul>
+<h2 id="known-weaknesses">Known weaknesses</h2>
+<ul>
+<li>Above about 500 Hz it is still duller than most of the
+recordings.</li>
+<li>The distance to the flash is known for only one of the recordings,
+about 400 feet. Matches at other distances cannot be checked
+properly.</li>
+<li>The distant presets have not been compared with a recording known to
+be of distant thunder.</li>
+<li>There is no rain, wind, or reflection from the cloud.</li>
+</ul>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li>A. A. Few, “Power spectrum of thunder”, Journal of Geophysical
+Research, volume 74, 1969. The source of the relaxation radius
+idea.</li>
+<li>H. S. Ribner and D. Roy, “Acoustics of thunder: a quasilinear model
+for tortuous lightning”, Journal of the Acoustical Society of America,
+volume 72, 1982. Builds thunder from N-waves along a crooked
+channel.</li>
+<li>ISO 9613-1:1993, the standard for absorption of sound by the
+atmosphere.</li>
+</ul>
+</body>
+</html>

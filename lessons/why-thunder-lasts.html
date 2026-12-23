@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why does thunder last so long?</title>
+<style>
+  :root{
+    --bg:#101318; --panel:#171c24; --line:#2c3542; --fg:#e8edf3;
+    --dim:#a9b6c6; --accent:#ffd479; --on-accent:#101318; --focus:#7fd4ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#fbfaf7; --panel:#ffffff; --line:#ccd3dc; --fg:#12161c;
+           --dim:#4c5766; --accent:#8a5a00; --on-accent:#ffffff; --focus:#0b5fa5; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0 auto; padding:1.25rem; max-width:44rem; background:var(--bg); color:var(--fg);
+    font:1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  h1{font-size:1.7rem; line-height:1.25; margin:0 0 .5rem}
+  h2{font-size:1.25rem; margin:2.5rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--line)}
+  a{color:var(--focus)}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+  button,input{font:inherit; border-radius:5px; border:1px solid var(--line); color:var(--fg)}
+  button{padding:.5rem .9rem; margin:.25rem .4rem .25rem 0; cursor:pointer; background:var(--panel)}
+  button:hover{border-color:var(--focus)}
+  button.play{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600}
+  input[type=number]{width:9rem; padding:.4rem .5rem; background:var(--bg)}
+  form{margin:1rem 0; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-radius:6px}
+  form label{display:block; font-weight:600}
+  form .field{margin-bottom:.7rem}
+  .check label{display:inline; font-weight:400}
+  .hint{margin:0; color:var(--dim); font-size:.92rem}
+  [role=status]{margin:.4rem 0; min-height:1.6em; font-weight:600}
+  details{margin:.8rem 0}
+  summary{cursor:pointer; font-weight:600; color:var(--focus)}
+  pre{padding:.9rem 1rem; overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:.92rem}
+  svg{display:block; width:100%; max-width:22rem; margin:1.2rem auto}
+  svg text{fill:var(--fg); font:15px system-ui,sans-serif}
+  nav ul{display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; margin:0 0 1.2rem; padding:0; list-style:none}
+</style>
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../thunder-synthesiser.html">Thunder synthesizer</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>Why does thunder last so long?</h1>
+<p>
+  A lightning flash is usually over in less than a second. Its thunder can roll on for ten
+  seconds or more. This lesson finds out why, using one speed and one triangle, and lets you
+  hear each step.
+</p>
+<p>
+  You need to know how to divide, and Pythagoras' theorem: in a triangle with a square corner,
+  square the two short sides, add them, and the square root of the answer is the long side.
+</p>
+<p>
+  Headphones help. Press a play button to start a sound, and press it again to stop it early.
+  All the sounds are set to about the same peak level, so compare how long they last, not how loud they are.
+</p>
+<div class="check">
+  <input type="checkbox" id="ticks" checked aria-describedby="ticks-hint">
+  <label for="ticks">Tick once a second</label>
+  <p class="hint" id="ticks-hint">Count the ticks to time each sound by ear. The seconds are counted from the start of the sound.</p>
+</div>
+
+<h2>Step 1: sound is slow</h2>
+<p>
+  Light from the flash reaches you almost at once. Sound takes its time: about 342 metres each
+  second, in air at 18 degrees Celsius. So the time sound takes to arrive is:
+</p>
+<p><strong>time = distance divided by 342</strong></p>
+<p>
+  Imagine one small pop, 1,000 metres away. 1,000 divided by 342 is 2.9 seconds. In this first
+  sound, a short beep stands for the flash, and the pop follows.
+</p>
+<button type="button" class="play" data-sound="flash">Play the flash and one pop</button>
+<p role="status" id="flash-status"></p>
+
+<h2>Step 2: a tall channel has a near end and a far end</h2>
+<p>
+  Lightning is not one point. It is a channel of hot air reaching from the ground to the cloud.
+  Suppose it is perfectly straight, 2,200 metres tall, and strikes the ground 1,000 metres from
+  you. The whole channel bangs at practically the same moment.
+</p>
+
+<figure>
+<figcaption>
+Side view, forming a triangle with a square corner. You are at the lower left. The channel stands on the ground 1,000 metres to your right and rises straight up for 2,200 metres. A sloping line joins you to the top of the channel. Its length is marked with a question mark.
+</figcaption>
+
+<svg aria-hidden="true" viewBox="0 0 330 320" role="img" >
+  <line x1="60" y1="280" x2="180" y2="280" stroke="var(--fg)" stroke-width="2"/>
+  <line x1="180" y1="280" x2="180" y2="16" stroke="var(--accent)" stroke-width="5"/>
+  <line x1="60" y1="280" x2="180" y2="16" stroke="var(--focus)" stroke-width="2" stroke-dasharray="7 5"/>
+  <path d="M168 280V268H180" fill="none" stroke="var(--fg)"/>
+  <circle cx="60" cy="280" r="6" fill="var(--fg)"/>
+  <text x="50" y="270" text-anchor="end">You</text>
+  <text x="120" y="304" text-anchor="middle">1,000 m</text>
+  <text x="194" y="152">2,200 m tall</text>
+  <text x="104" y="140" text-anchor="end">?</text>
+</svg>
+</figure>
+
+<p>
+  The bottom is 1,000 metres from you. The top is further, and the three points make a triangle
+  with a square corner, so Pythagoras gives its distance.
+</p>
+<p>
+  Now the main question. Think of just two pops, one from the bottom and one from the top. How
+  many seconds apart will you hear them?
+</p>
+<form data-guess="near" novalidate>
+  <div class="field">
+    <label for="near">Your answer, in seconds</label>
+    <input type="number" id="near" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="near-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>1,000 squared is 1,000,000.</li>
+    <li>2,200 squared is 4,840,000.</li>
+    <li>Together they make 5,840,000.</li>
+    <li>The square root of that is 2,417, so the top is 2,417 metres away.</li>
+    <li>The top is 2,417 minus 1,000, or 1,417 metres further away than the bottom.</li>
+    <li>1,417 divided by 342 is 4.1 seconds.</li>
+  </ol>
+</details>
+<p>Now test it. The second pop is quieter, because it has come further.</p>
+<button type="button" class="play" data-sound="ends">Play the bottom and the top</button>
+<p role="status" id="ends-status"></p>
+
+<h2>Step 3: fill in the middle</h2>
+<p>
+  Every piece of the channel between the bottom and the top also makes a pop, and each is at its
+  own distance. Their sounds fill the gap you just heard. Here is the program for that, in outline:
+</p>
+<pre tabindex="0" aria-label="Program outline"><code>for each small piece of the channel
+    find its distance from you, using Pythagoras
+    arrival time = distance / 342
+    strength = 1 / distance
+    add a pop to the sound at that time, with that strength</code></pre>
+<p>
+  This version uses 880 pieces, placed at random along the channel and varying a little in strength.
+  The loudest moments are turned down so that the faint far end is easy to hear.
+</p>
+<button type="button" class="play" data-sound="rod">Play the whole channel</button>
+<p role="status" id="rod-status"></p>
+<p>
+  That is the answer to the question. <strong>Thunder lasts because its pieces reach you at
+  different times, although they all happened together.</strong>
+</p>
+<p>
+  Did you notice that it starts with a crack and then fades? The triangle explains that too.
+  Near the ground, climbing the channel hardly changes your distance from it, so a long stretch
+  arrives almost together:
+</p>
+<ul>
+  <li>In the first tenth of a second you hear the lowest 264 metres of the channel.</li>
+  <li>In the last tenth of a second you hear only the top 38 metres.</li>
+</ul>
+<p>Many pops at once make a clap. The same pops spread out make a rumble.</p>
+
+<h2>Step 4: move it further away</h2>
+<p>
+  Take the same channel, 2,200 metres tall, and put it 4,000 metres away. Before you do any sums,
+  guess: will the thunder last longer, shorter, or the same? Then work it out.
+</p>
+<form data-guess="far" novalidate>
+  <div class="field">
+    <label for="far">How long will it last, in seconds?</label>
+    <input type="number" id="far" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="far-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>4,000 squared is 16,000,000.</li>
+    <li>Add 4,840,000 for the height, which makes 20,840,000.</li>
+    <li>The square root is 4,565, so the top is 4,565 metres away.</li>
+    <li>That is only 565 metres further than the bottom.</li>
+    <li>565 divided by 342 is 1.7 seconds.</li>
+  </ol>
+  <p>
+    From far away, the bottom and the top are at nearly the same distance. The triangle has become
+    long and thin.
+  </p>
+</details>
+<button type="button" class="play" data-sound="farRod">Play the tall channel from 4,000 metres</button>
+<p role="status" id="farRod-status"></p>
+
+<h3>Try your own numbers</h3>
+<p>
+  Press Enter in either box to play. You stay in the box, so you can change the number and
+  listen again.
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="dist">Distance along the ground, in metres</label>
+    <input type="number" id="dist" min="0" max="20000" step="100" value="1000" aria-describedby="dist-hint">
+    <p class="hint" id="dist-hint">0 to 20,000</p>
+  </div>
+  <div class="field">
+    <label for="height">Height of the channel, in metres</label>
+    <input type="number" id="height" min="200" max="6000" step="100" value="2200" aria-describedby="height-hint">
+    <p class="hint" id="height-hint">200 to 6,000</p>
+  </div>
+  <button type="submit" class="play">Play my channel</button>
+  <p role="status" id="own-status"></p>
+</form>
+<details>
+  <summary>Puzzle: where would you stand to make a 2,200 metre channel last as long as possible?</summary>
+  <p>
+    Right at its foot, at distance 0. Then the sound from the top travels the whole 2,200 metres
+    further than the sound from the bottom, which takes 6.4 seconds. No straight channel can beat
+    its own length divided by 342. In real life, please do not test this one.
+  </p>
+</details>
+
+<h2>Step 5: the part hidden in the cloud</h2>
+<p>
+  There is a problem. We have just shown that a vertical channel 4,000 metres away makes only 1.7
+  seconds of thunder. Real thunder from that distance often lasts ten seconds or more.
+</p>
+<p>
+  The missing piece is out of sight. Lightning also runs sideways inside the cloud, often for
+  several kilometres. Let the channel climb 2,200 metres as before, then turn and run 3,000 metres
+  through the cloud, directly away from you.
+</p>
+<p>
+  If it strikes 1,000 metres away, the far end is above a point 4,000 metres away. You have already
+  worked out that triangle: its long side is 4,565 metres. The far end is 3,565 metres further away than the
+  strike point, and 3,565 divided by 342 is 10.4 seconds.
+</p>
+<button type="button" class="play" data-sound="cloud">Play the cloud channel from 1,000 metres</button>
+<p role="status" id="cloud-status"></p>
+<p>Now strike the ground 4,000 metres away instead. The same sum gives 9.8 seconds, hardly any shorter.</p>
+<button type="button" class="play" data-sound="farCloud">Play the cloud channel from 4,000 metres</button>
+<p role="status" id="farCloud-status"></p>
+<p>
+  So the long roll of distant thunder comes mostly from the channel in the cloud, not from the
+  bolt that people see.
+</p>
+
+<h2>Step 6: make it crooked</h2>
+<p>
+  Real lightning zigzags. This sound uses the channel from step 5, 1,000 metres away, with its two ends
+  in the same places but the path between them bent at random.
+</p>
+<button type="button" class="play" data-sound="crooked">Play the crooked channel</button>
+<p role="status" id="crooked-status"></p>
+<p>
+  It lasts about as long as before, but it now swells and dips. Where the path happens to run
+  sideways to you, many pieces are at the same distance and arrive together. Where it points
+  towards or away from you, they are strung out. Size sets how long thunder lasts. Shape sets
+  how it rolls.
+</p>
+
+<h2>What you can do with this</h2>
+<p>In the next storm, from indoors, count two times: from the flash to the first sound, and from the first sound to the last.</p>
+<details>
+  <summary>Puzzle: thunder starts 6 seconds after the flash and lasts 8 seconds. What does that tell you?</summary>
+  <ul>
+    <li>The nearest part of the channel is 6 times 342, or about 2,050 metres away.</li>
+    <li>The farthest part is 8 times 342, or about 2,740 metres further than that.</li>
+    <li>So this lightning reached to nearly 4,800 metres from you.</li>
+  </ul>
+  <p>Treat the second figure as a rough estimate, because echoes make thunder last longer.</p>
+</details>
+
+<h2>What this lesson leaves out</h2>
+<p>These pops do not sound like real thunder yet. Real thunder also has:</p>
+<ul>
+  <li>echoes from hills, trees and buildings, which make it last longer</li>
+  <li>several strokes in one flash, often along the same channel</li>
+  <li>moving air, which blurs the pops into one another</li>
+  <li>air that soaks up high notes, so distant thunder sounds deep</li>
+</ul>
+<p>
+  The <a href="../thunder-synthesiser.html">thunder synthesizer</a> adds all of these to the same
+  triangle sum. Choose "A few kilometres away" there and press Alt+G to hear the difference.
+</p>
+<p>
+  Next lesson: <a href="why-thunder-is-deep.html">Why is thunder so deep?</a>
+</p>
+
+</main>
+
+<script>
+/* The physics and the sound, with no page or audio code, so that test/lesson-check.js can run it.
+   A path is a list of corners [x, y, z] in metres. You are at [0, 0, 0] and z is height. */
+var Lesson = (function () {
+  'use strict';
+  var C = 342;                                           // speed of sound at 18 degrees, m/s
+  var PIECE = 2.5;                                       // one pop per this many metres
+  var FAR_CLOUD = 3000, HEIGHT = 2200;
+
+  function random(a) {                                   // repeatable random numbers from 0 to 1
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function distance(p) { return Math.hypot(p[0], p[1], p[2]); }
+  function between(a, b, f) { return a.map(function (v, i) { return v + (b[i] - v) * f; }); }
+
+  // Push the middle of each straight stretch sideways at random, then do the same to each half.
+  function bend(path, rnd) {
+    for (var round = 0; round < 10; round++) {
+      var out = [path[0]];
+      for (var i = 1; i < path.length; i++) {
+        var a = path[i - 1], b = path[i], mid = between(a, b, 0.5);
+        var push = 0.35 * Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+        mid = mid.map(function (v) { return v + (rnd() + rnd() - 1) * push; });
+        mid[2] = Math.max(0, mid[2]);
+        out.push(mid, b);
+      }
+      path = out;
+    }
+    return path;
+  }
+
+  // Both ends, plus points placed at random along the whole path.
+  function pieces(path, rnd) {
+    var at = [0], i;
+    for (i = 1; i < path.length; i++) at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1], path[i][2] - path[i - 1][2]));
+    var total = at[at.length - 1], n = Math.round(total / PIECE), where = [], out = [path[0]];
+    for (i = 0; i < n - 2; i++) where.push(rnd() * total);
+    where.sort(function (p, q) { return p - q; });
+    for (var k = 1, w = 0; w < where.length; w++) {
+      while (at[k] < where[w]) k++;
+      out.push(between(path[k - 1], path[k], (where[w] - at[k - 1]) / (at[k] - at[k - 1])));
+    }
+    out.push(path[path.length - 1]);
+    return out;
+  }
+
+  function channel(d, height, along) {
+    var path = [[d, 0, 0], [d, 0, height]];
+    if (along) path.push([d + along, 0, height]);
+    return path;
+  }
+
+  // Returns the list of pops for a sound, each with a distance in metres and a strength.
+  function pops(name, d, height) {
+    var rnd = random(7), list;
+    if (name === 'flash') list = [[1000, 0, 0]];
+    else if (name === 'ends') list = channel(1000, HEIGHT);
+    else {
+      var path = name === 'rod' ? channel(1000, HEIGHT) : name === 'farRod' ? channel(4000, HEIGHT)
+        : name === 'cloud' ? channel(1000, HEIGHT, FAR_CLOUD) : name === 'farCloud' ? channel(4000, HEIGHT, FAR_CLOUD)
+        : name === 'crooked' ? bend(channel(1000, HEIGHT, FAR_CLOUD), rnd) : channel(d, height);
+      list = pieces(path, rnd);
+    }
+    return list.map(function (p) {
+      var r = distance(p), vary = list.length > 2 ? 0.5 + rnd() : 1;
+      return { r: r, a: vary / Math.max(r, 50) };        // nearer than 50 m is treated as 50 m
+    });
+  }
+
+  function beep(out, fs, at, seconds, hz, level) {
+    var n = Math.round(seconds * fs), i0 = Math.round(at * fs);
+    for (var i = 0; i < n && i0 + i < out.length; i++) out[i0 + i] += level * Math.sin(Math.PI * i / n) * Math.sin(2 * Math.PI * hz * i / fs);
+  }
+
+  // Adds up the pops. Returns samples, and the timing that the page reports.
+  function render(name, fs, options) {
+    options = options || {};
+    var list = pops(name, options.distance, options.height), near = Infinity, far = 0;
+    list.forEach(function (p) { near = Math.min(near, p.r); far = Math.max(far, p.r); });
+    var flash = name === 'flash', start = flash ? 0 : near / C, lasts = (far - near) / C;
+    var end = far / C - start, lead = 0.25, T = 0.006 * fs;   // a short silence first; each pop lasts 6 ms
+    var out = new Float32Array(Math.ceil((lead + end + 0.3) * fs)), peak = 0, i;
+    list.forEach(function (p) {
+      var t0 = (lead + p.r / C - start) * fs;
+      for (var i = Math.ceil(t0); i < t0 + T; i++) {
+        var x = (i - t0) / T;
+        out[i] += p.a * (1 - 2 * x) * Math.min(1, x / 0.05, (1 - x) / 0.05);   // up sharply, down past zero, back
+      }
+    });
+    for (i = 0; i < out.length; i++) peak = Math.max(peak, Math.abs(out[i]));
+    // Turn a whole channel up 4 times and squash its loudest moments, so that the faint far end is easy to hear.
+    var boost = list.length > 2 ? 4 : 1;
+    for (i = 0; i < out.length; i++) out[i] = boost > 1 ? 0.6 * Math.tanh(boost * out[i] / peak) : 0.6 * out[i] / peak;
+    if (flash) beep(out, fs, lead, 0.12, 1000, 0.15);
+    if (options.ticks) for (var s = 1; s <= end + 0.05; s++) beep(out, fs, lead + s, 0.03, 2000, 0.08);
+    return { samples: out, near: near, far: far, lasts: lasts, lead: lead, pops: list.length };
+  }
+
+  // Feedback on an answer. Each likely slip gets its own hint.
+  function judge(which, x) {
+    var d = which === 'near' ? 1000 : 4000, top = Math.hypot(d, HEIGHT), answer = (top - d) / C;
+    function is(v) { return Math.abs(x - v) <= Math.max(0.11, v * 0.015); }
+    if (!isFinite(x)) return 'Type a number of seconds first.';
+    if (is(answer)) return 'Yes, ' + answer.toFixed(1) + ' seconds.' + (which === 'far' ? ' Further away, but shorter.' : '');
+    if (is(top - d)) return 'That is the extra distance in metres. Divide it by 342 to get seconds.';
+    if (is(top)) return 'That is the distance to the top in metres. How much further is that than the bottom?';
+    if (is(d / C)) return 'That is when the first sound arrives. The question is how long after that the last sound comes.';
+    if (is(top / C)) return 'That is when the sound from the top arrives. Take away the time when the bottom arrives.';
+    if (is(HEIGHT / C)) return 'That is the height divided by 342. You are off to one side, so use the distance from you to the top.';
+    if (which === 'far' && is((Math.hypot(1000, HEIGHT) - 1000) / C)) return 'That was the answer at 1,000 metres. Work out the new distance to the top.';
+    return 'Not quite. Find the distance to the top, take away the distance to the bottom, then divide by 342.';
+  }
+
+  return { render: render, judge: judge, C: C };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script>
+(function () {
+  'use strict';
+  var ctx = null, current = null;
+  function el(id) { return document.getElementById(id); }
+  function metres(v) { return Math.round(v).toLocaleString('en-GB') + ' metres'; }
+
+  function stop() {
+    if (!current) return;
+    current.src.onended = null;
+    current.src.stop();
+    current = null;
+  }
+
+  // Nothing is announced when a sound starts, so that speech does not cover it.
+  function play(name, options) {
+    options = options || {};
+    options.ticks = el('ticks').checked;
+    var key = JSON.stringify([name, options]), status = el(name + '-status');
+    var same = current && current.key === key;
+    if (current && current.status !== status) current.status.textContent = '';
+    stop();
+    if (same) { status.textContent = 'Stopped.'; return; }
+    status.textContent = '';
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    var r = Lesson.render(name, ctx.sampleRate, options);
+    var buf = ctx.createBuffer(1, r.samples.length, ctx.sampleRate), src = ctx.createBufferSource();
+    buf.getChannelData(0).set(r.samples);
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.onended = function () {
+      current = null;
+      status.textContent = name === 'flash'
+        ? 'Finished. The pop came ' + (r.near / Lesson.C).toFixed(1) + ' seconds after the flash.'
+        : name === 'ends' ? 'Finished. The pops were ' + r.lasts.toFixed(1) + ' seconds apart.'
+        : 'Finished. It lasted ' + r.lasts.toFixed(1) + ' seconds. Nearest part ' + metres(r.near) + ' away, farthest ' + metres(r.far) + '.';
+    };
+    current = { src: src, key: key, status: status };
+    src.start();
+  }
+
+  document.querySelectorAll('button[data-sound]').forEach(function (b) {
+    b.addEventListener('click', function () { play(b.dataset.sound); });
+  });
+  document.querySelectorAll('form[data-guess]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = f.dataset.guess, status = el(id + '-status'), text = Lesson.judge(id, el(id).valueAsNumber);
+      status.textContent = '';                           // so that a repeated message is spoken again
+      setTimeout(function () { status.textContent = text; }, 50);
+    });
+  });
+  function read(id) {
+    var e = el(id), v = e.valueAsNumber;
+    if (!isFinite(v)) v = +e.defaultValue;
+    v = Math.min(+e.max, Math.max(+e.min, v));
+    if (e.valueAsNumber !== v) e.value = v;
+    return v;
+  }
+  el('own').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    play('own', { distance: read('dist'), height: read('height') });
+  });
+})();
+</script>
+</body>
+</html>

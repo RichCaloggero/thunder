@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What turns a crackle into a roll?</title>
+<style>
+  :root{
+    --bg:#101318; --panel:#171c24; --line:#2c3542; --fg:#e8edf3;
+    --dim:#a9b6c6; --accent:#ffd479; --on-accent:#101318; --focus:#7fd4ff;
+  }
+  @media (prefers-color-scheme: light){
+    :root{ --bg:#fbfaf7; --panel:#ffffff; --line:#ccd3dc; --fg:#12161c;
+           --dim:#4c5766; --accent:#8a5a00; --on-accent:#ffffff; --focus:#0b5fa5; }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0 auto; padding:1.25rem; max-width:44rem; background:var(--bg); color:var(--fg);
+    font:1.05rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  h1{font-size:1.7rem; line-height:1.25; margin:0 0 .5rem}
+  h2{font-size:1.25rem; margin:2.5rem 0 .5rem; padding-top:1rem; border-top:1px solid var(--line)}
+  a{color:var(--focus)}
+  :focus-visible{outline:3px solid var(--focus); outline-offset:2px}
+  button,input{font:inherit; border-radius:5px; border:1px solid var(--line); color:var(--fg)}
+  button{padding:.5rem .9rem; margin:.25rem .4rem .25rem 0; cursor:pointer; background:var(--panel)}
+  button:hover{border-color:var(--focus)}
+  button.play{background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:600}
+  input[type=number]{width:9rem; padding:.4rem .5rem; background:var(--bg)}
+  form{margin:1rem 0; padding:.9rem 1rem; background:var(--panel); border:1px solid var(--line); border-radius:6px}
+  form label{display:block; font-weight:600}
+  form .field{margin-bottom:.7rem}
+  .hint{margin:0; color:var(--dim); font-size:.92rem}
+  [role=status]{margin:.4rem 0; min-height:1.6em; font-weight:600}
+  details{margin:.8rem 0}
+  summary{cursor:pointer; font-weight:600; color:var(--focus)}
+  pre{padding:.9rem 1rem; overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:.92rem}
+  figure{margin:1.2rem 0; padding:.2rem 1rem; border-left:4px solid var(--line)}
+  svg{display:block; width:100%; max-width:22rem; margin:1.2rem auto}
+  svg text{fill:var(--fg); font:15px system-ui,sans-serif}
+  nav ul{display:flex; flex-wrap:wrap; gap:.3rem 1.5rem; margin:0 0 1.2rem; padding:0; list-style:none}
+</style>
+</head>
+<body>
+<nav aria-label="Site">
+  <ul>
+    <li><a href="index.html">Tutorial</a></li>
+    <li><a href="../thunder-synthesiser.html">Thunder synthesizer</a></li>
+  </ul>
+</nav>
+<main>
+
+<h1>What turns a crackle into a roll?</h1>
+<p>
+  The first three lessons explained how long thunder lasts, how deep it is, and how
+  <a href="why-thunder-loses-its-crack.html">distance takes away its crack</a>. But every sound so far has been a dry
+  crackle. Real thunder rolls, because each pulse is smeared into the next. This lesson shows how, and then
+  puts all four lessons together.
+</p>
+<p>You need only multiplying and adding. The last steps use a square root and lesson 3's decibels.</p>
+<p>
+  Headphones help. Press a play button to start a sound, and press it again to stop it early.
+</p>
+
+<h2>Step 1: one clap in a valley</h2>
+<p>
+  Stand in a valley and clap your hands once. You hear the clap, then its echoes from the hills. Suppose this valley is very
+  simple and gives just two echoes.
+</p>
+<figure>
+  <figcaption>
+    <p>A graph of what you hear, with time running from left to right. There are three upright lines, each half as tall as the one before:</p>
+    <ul>
+      <li>At 0 seconds, the clap itself, with strength 4.</li>
+      <li>At half a second, the first echo, with strength 2.</li>
+      <li>At 1 second, the second echo, with strength 1.</li>
+    </ul>
+    <p>Between the lines there is silence.</p>
+  </figcaption>
+  <svg aria-hidden="true" viewBox="0 0 330 205">
+    <line x1="20" y1="160" x2="315" y2="160" stroke="var(--dim)"/>
+    <path d="M55 160V40M165 160V100M275 160V130" stroke="var(--focus)" stroke-width="6" stroke-linecap="round"/>
+    <g text-anchor="middle">
+      <text x="55" y="26">4</text><text x="165" y="86">2</text><text x="275" y="116">1</text>
+      <text x="55" y="180">0</text><text x="165" y="180">0.5</text><text x="275" y="180">1</text>
+      <text x="165" y="200">seconds</text>
+    </g>
+  </svg>
+</figure>
+<button type="button" class="play" data-sound="clap">Play one clap in the valley</button>
+<p role="status" id="clap-status"></p>
+<p>
+  This list of echoes, 4, 2, 1, is the valley's answer to one short sound. It is called the valley's <strong>impulse
+  response</strong>. It tells you everything about how that valley treats sound.
+</p>
+<p>
+  These numbers are for a clap of strength 1. The scale is chosen so that every echo is a whole number: a clap of strength 1 is
+  heard as 4, and a clap of strength 2 as 8. Only the proportions matter: each sound is half as strong as the one before.
+</p>
+
+<h2>Step 2: two claps</h2>
+<p>
+  Now clap twice, half a second apart. The first clap has strength 2 and the second has strength 1. Each clap brings its own
+  copy of the echoes, made louder or quieter to match the clap. Where copies overlap, they add.
+</p>
+<p>Take it one half second at a time:</p>
+<ol>
+  <li>At 0 seconds there is only the first clap: 2 times 4 is 8.</li>
+  <li>
+    At half a second there are two sounds. The first clap's first echo is 2 times 2, which is 4. The second clap itself is
+    1 times 4, which is also 4. Together they make 8.
+  </li>
+  <li>At 1 second, it is your turn.</li>
+</ol>
+<p>At 1 second you hear the first clap's second echo and the second clap's first echo. What do they add up to?</p>
+<form data-guess="third" novalidate>
+  <div class="field">
+    <label for="third">Your answer, the strength at 1 second</label>
+    <input type="number" id="third" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="third-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ul>
+    <li>The first clap has strength 2 and its second echo is 1: 2 times 1 is 2.</li>
+    <li>The second clap has strength 1 and its first echo is 2: 1 times 2 is 2.</li>
+    <li>2 plus 2 is 4.</li>
+    <li>At one and a half seconds, only the second clap's last echo is left: 1 times 1 is 1.</li>
+  </ul>
+</details>
+<p>The whole result is 8, 8, 4, 1. Listen for two equal claps, then two quieter ones.</p>
+<button type="button" class="play" data-sound="claps">Play two claps in the valley</button>
+<p role="status" id="claps-status"></p>
+
+<h2>Step 3: every sound is a row of claps</h2>
+<p>
+  A computer stores sound as a long list of numbers, called samples, with 44,100 or more for each second. Treat every sample as
+  one tiny clap. Then what you did by hand works for any sound at all:
+</p>
+<pre tabindex="0" aria-label="Program outline"><code>for each sample i of the sound
+    for each number j of the impulse response
+        result[i + j] += sound[i] * response[j]</code></pre>
+<p>
+  This is called <strong>convolution</strong>. It is only copying, scaling and adding, just as you did with two claps.
+</p>
+<p>
+  Here is a short burst of the crackle from lesson 3, first on its own, then in the valley. You hear the burst, then two quieter copies.
+</p>
+<button type="button" class="play" data-sound="valley">Play the crackle dry, then in the valley</button>
+<p role="status" id="valley-status"></p>
+
+<h2>Step 4: a few echoes are not enough</h2>
+<p>
+  Real land is not two tidy hills. Every slope, tree and wall sends a little sound back, each at its own distance and so
+  at its own time. This plays the burst with 8 evenly spaced echoes, then with 3,000 echoes at random times. Both fade away,
+  and the echoes carry the same energy in both.
+</p>
+<button type="button" class="play" data-sound="land">Play 8 regular echoes, then 3,000 random ones</button>
+<p role="status" id="land-status"></p>
+<p>
+  The regular echoes repeat the burst, so you hear a machine. The random ones melt into a smooth, fading wash. When you add up thousands
+  of unrelated amounts, no single one stands out, and the total behaves like plain random noise. In statistics this is
+  the <strong>central limit theorem</strong>.
+</p>
+<p>
+  An early version of the thunder synthesizer used regular echoes, and it sounded artificial for just this reason.
+</p>
+
+<h2>Step 5: moving air blurs too</h2>
+<p>
+  Echoes from the land arrive over many seconds. The air makes a much shorter smear of its own. Pockets of warm and cool air scatter
+  each pulse, so it arrives by many slightly different paths. That is one more impulse response: a tiny
+  burst of noise that dies away.
+</p>
+<p>
+  The synthesizer sets how quickly it dies away like this: 22 milliseconds, times 0.8 for ordinary turbulence, times the square root of
+  the distance in kilometres. How long is that at 4 kilometres?
+</p>
+<form data-guess="fade" novalidate>
+  <div class="field">
+    <label for="fade">Your answer, in milliseconds</label>
+    <input type="number" id="fade" step="any" min="0">
+  </div>
+  <button type="submit">Check my answer</button>
+  <p role="status" id="fade-status"></p>
+</form>
+<details>
+  <summary>Show the working</summary>
+  <ol>
+    <li>The square root of 4 is 2.</li>
+    <li>22 times 0.8 is 17.6.</li>
+    <li>17.6 times 2 is 35.2 milliseconds.</li>
+  </ol>
+</details>
+<p>
+  In lesson 2 a pulse was about 7 milliseconds long after 4 kilometres. The blur is five times as long as that, so pulses that
+  arrive close together run into one another. This plays 40 separate pops, then the same pops blurred.
+</p>
+<button type="button" class="play" data-sound="blur">Play 40 pops, then the same pops blurred</button>
+<p role="status" id="blur-status"></p>
+
+<h2>Step 6: a shortcut for the computer</h2>
+<p>
+  The two loops are simple but slow. Eight seconds of thunder has 352,800 samples. Give the land an eight-second response,
+  and the loops must do 352,800 times 352,800 multiplications, which is about 124 billion.
+</p>
+<p>
+  There is a way round. The <strong>fast Fourier transform</strong> turns a list of samples into a list of frequencies. In that form,
+  convolution is a single multiplication for each frequency. Transform both lists, multiply, and transform back, and you get exactly
+  the same answer with more than a thousand times less work. Every echo and blur on this page is made that way.
+</p>
+<p>
+  You have met this already. In lesson 3 the air weakened each frequency by its own amount. That was convolution too, with the impulse
+  response of the air.
+</p>
+
+<h2>Step 7: build thunder</h2>
+<p>
+  Now put the four lessons together. These five sounds are the same lightning flash, 4,000 metres away. Each one keeps everything
+  from the one before and adds one more idea.
+</p>
+<h3>1. When each piece arrives</h3>
+<p>From lesson 1: a crooked channel, with one tiny tick for each piece, at the time its sound reaches you.</p>
+<button type="button" class="play" data-sound="build1">Play 1: arrival times only</button>
+<p role="status" id="build1-status"></p>
+<h3>2. The right pulse</h3>
+<p>From lesson 2: each tick becomes a pulse of the right length, stretched by its journey.</p>
+<button type="button" class="play" data-sound="build2">Play 2: add the pulse</button>
+<p role="status" id="build2-status"></p>
+<h3>3. The air's share</h3>
+<p>From lesson 3: the air takes the high notes.</p>
+<button type="button" class="play" data-sound="build3">Play 3: add the air</button>
+<p role="status" id="build3-status"></p>
+<h3>4. Moving air</h3>
+<p>From step 5: a short blur joins each pulse to its neighbours.</p>
+<button type="button" class="play" data-sound="build4">Play 4: add the blur</button>
+<p role="status" id="build4-status"></p>
+<h3>5. The land</h3>
+<p>From step 4: 3,000 random echoes, fading over 6 seconds. They have travelled further, so the air has taken more of their high notes.</p>
+<button type="button" class="play" data-sound="build5">Play 5: add the land</button>
+<p role="status" id="build5-status"></p>
+<p>
+  <strong>A crackle becomes a roll when every pulse is smeared by moving air and by thousands of echoes, until none of them can be
+  heard alone.</strong>
+</p>
+
+<h2>Try your own numbers</h2>
+<p>
+  Press Enter in either box to play the short crackle with your own land. You stay in the box, so you can change the number
+  and listen again.
+</p>
+<p>
+  Start with 5 echoes and keep raising the number. When do you stop hearing separate echoes?
+</p>
+<form id="own" novalidate>
+  <div class="field">
+    <label for="echoes">Number of random echoes</label>
+    <input type="number" id="echoes" min="1" max="3000" step="10" value="5" aria-describedby="echoes-hint">
+    <p class="hint" id="echoes-hint">1 to 3,000</p>
+  </div>
+  <div class="field">
+    <label for="seconds">Fade time, in seconds</label>
+    <input type="number" id="seconds" min="0.2" max="10" step="0.1" value="3" aria-describedby="seconds-hint">
+    <p class="hint" id="seconds-hint">0.2 to 10. This is the time the echoes take to fall by 60 decibels.</p>
+  </div>
+  <button type="submit" class="play">Play my land</button>
+  <p role="status" id="own-status"></p>
+</form>
+
+<h2>The four lessons together</h2>
+<ul>
+  <li><strong>How long</strong> thunder lasts comes mostly from the size of the lightning, because its far parts are heard later.</li>
+  <li><strong>How deep</strong> it is comes from the size of the bang, because sound takes time to cross it.</li>
+  <li><strong>How dull</strong> it is comes from the distance, because the air takes high notes first.</li>
+  <li><strong>How smoothly it rolls</strong> comes from moving air and the land, because they smear every pulse into the next.</li>
+</ul>
+
+<h2>How sure is this?</h2>
+<ul>
+  <li>Convolution is exact mathematics. If echoes simply add, this is how they add.</li>
+  <li>The length of the blur, and the strength and fading of the echoes, were chosen by judgement.</li>
+  <li>The land here is simpler than in the synthesizer, which places its echoes using distances in a landscape.</li>
+</ul>
+
+<h2>What this lesson leaves out</h2>
+<p>
+  The <a href="../thunder-synthesiser.html">thunder synthesizer</a> adds several strokes in one flash, different sound in each ear,
+  and the way air bends sound upwards. To hear this lesson's ideas there, choose "A few kilometres away", set turbulence and landscape reverberation
+  to 0, and press Alt+G. Then put them back one at a time: turbulence to 0.8, then reverberation to 1.
+</p>
+
+</main>
+
+<script>
+/* The physics and the sound, with no page or audio code, so that test/lesson4-check.js can run it. */
+var Lesson = (function () {
+  'use strict';
+  var C = 342;                                           // speed of sound at 18 degrees, m/s
+
+  function random(a) {                                   // repeatable random numbers from 0 to 1
+    return function () {
+      a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* ---------- convolution ---------- */
+
+  // Fast Fourier transform: turns samples into the strength of each frequency, and back again.
+  function fft(re, im, back) {
+    var n = re.length, i, j, k, t, cos = new Float64Array(n / 2), sin = new Float64Array(n / 2);
+    for (i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = (back ? 1 : -1) * Math.sin(2 * Math.PI * i / n); }
+    for (i = 1, j = 0; i < n; i++) {
+      for (k = n >> 1; j & k; k >>= 1) j ^= k;
+      j ^= k;
+      if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (var half = 1; half < n; half *= 2) for (i = 0; i < n; i += 2 * half) for (j = i, k = 0; j < i + half; j++, k += n / 2 / half) {
+      var q = j + half, x = re[q] * cos[k] - im[q] * sin[k], y = re[q] * sin[k] + im[q] * cos[k];
+      re[q] = re[j] - x; im[q] = im[j] - y; re[j] += x; im[j] += y;
+    }
+    if (back) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  // Gives the same answer as the two loops in step 3, by multiplying frequencies. Both lists share one
+  // transform: the sound is the real part x and the response is the imaginary part y. Squaring x + iy gives
+  // an imaginary part of 2xy, which is twice the product we want.
+  function convolve(sound, response) {
+    var length = sound.length + response.length - 1, n = 1, i;
+    while (n < length) n *= 2;
+    var re = new Float64Array(n), im = new Float64Array(n), out = new Float32Array(length);
+    re.set(sound); im.set(response);
+    fft(re, im);
+    for (i = 0; i < n; i++) { var x = re[i], y = im[i]; re[i] = x * x - y * y; im[i] = 2 * x * y; }
+    fft(re, im, true);
+    for (i = 0; i < length; i++) out[i] = im[i] / 2;
+    return out;
+  }
+
+  /* ---------- impulse responses: the first number is the direct sound ---------- */
+
+  function valley(fs) {
+    var r = new Float32Array(fs + 1);
+    r[0] = 4; r[Math.round(fs / 2)] = 2; r[fs] = 1;
+    return r;
+  }
+  // Scales everything after the direct sound so that the echoes carry the given energy in all.
+  function setEnergy(r, energy) {
+    var sum = 0, i;
+    for (i = 1; i < r.length; i++) sum += r[i] * r[i];
+    for (i = 1; i < r.length; i++) r[i] *= Math.sqrt(energy / sum);
+    return r;
+  }
+  function regularEchoes(fs) {                           // 8 echoes, 0.35 seconds apart
+    var gap = Math.round(0.35 * fs), r = new Float32Array(8 * gap + 1);
+    for (var k = 0; k <= 8; k++) r[k * gap] = Math.pow(0.8, k);
+    return setEnergy(r, 1);
+  }
+  // Echoes at random times, up or down at random, falling by 60 decibels over the fade time.
+  function randomEchoes(fs, count, seconds, seed) {
+    var n = Math.round(seconds * fs), r = new Float32Array(n + 1), rnd = random(seed);
+    r[0] = 1;
+    for (var k = 0; k < count; k++) {
+      var t = rnd();
+      r[1 + Math.floor(t * n)] += (2 * rnd() - 1) * Math.pow(10, -3 * t);
+    }
+    return setEnergy(r, 1);
+  }
+  function blurTime(km) { return 0.022 * 0.8 * Math.sqrt(km); }            // seconds
+  function movingAir(fs, km, seed) {                     // a fifth of the energy stays sharp
+    var fade = blurTime(km) * fs, r = new Float32Array(Math.ceil(8 * fade)), rnd = random(seed);
+    r[0] = Math.sqrt(0.2);
+    for (var i = 1; i < r.length; i++) r[i] = (rnd() + rnd() - 1) * Math.exp(-i / (2 * fade)) * (1 - i / r.length);
+    return setEnergy(r, 0.8);
+  }
+
+  /* ---------- from lesson 1: a crooked channel, cut into pieces ---------- */
+
+  function between(a, b, f) { return a.map(function (v, i) { return v + (b[i] - v) * f; }); }
+  function gap(a, b) { return Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); }
+  function bend(path, rnd) {
+    for (var round = 0; round < 10; round++) {
+      var out = [path[0]];
+      for (var i = 1; i < path.length; i++) {
+        var push = 0.35 * gap(path[i - 1], path[i]);
+        var mid = between(path[i - 1], path[i], 0.5).map(function (v) { return v + (rnd() + rnd() - 1) * push; });
+        mid[2] = Math.max(0, mid[2]);
+        out.push(mid, path[i]);
+      }
+      path = out;
+    }
+    return path;
+  }
+  // One pop for every 2.5 metres of path: its distance from you, and its strength.
+  function flash() {
+    var rnd = random(7), path = bend([[4000, 0, 0], [4000, 0, 2200], [7000, 0, 2200]], rnd), pops = [], next = 0, along = 0;
+    for (var i = 1; i < path.length; i++) {
+      var length = gap(path[i - 1], path[i]);
+      while (next < along + length) {
+        var p = between(path[i - 1], path[i], (next - along) / length), r = Math.hypot(p[0], p[1], p[2]);
+        pops.push({ r: r, a: (0.5 + rnd()) * 4000 / r });
+        next += 2.5 * 2 * rnd();                         // random spacing, 2.5 metres on average
+      }
+      along += length;
+    }
+    return pops;
+  }
+
+  /* ---------- from lesson 2: the pulse ---------- */
+
+  function pulseSeconds(metres) {                        // 100 kilojoules per metre, stretched by the journey
+    var radius = Math.sqrt(100000 / (101325 * Math.PI));
+    return 2 * radius / C * (1 + 0.25 * Math.log(1 + metres / (100 * radius)));
+  }
+  function addPulse(out, t0, T, strength) {              // both in samples
+    for (var i = Math.max(0, Math.ceil(t0)); i < t0 + T && i < out.length; i++) {
+      var x = (i - t0) / T;
+      out[i] += strength * (1 - 2 * x) * Math.min(1, x / 0.05, (1 - x) / 0.05);
+    }
+  }
+  function scatter(fs, count, seconds, length) {         // pulses at random times
+    var out = new Float32Array(Math.ceil((seconds + length + 0.01) * fs)), rnd = random(11);
+    for (var n = 0; n < count; n++) { var t = rnd() * seconds * fs; addPulse(out, t, length * fs, 0.5 + rnd()); }
+    return out;
+  }
+  function burst(fs) { return scatter(fs, 120, 0.4, pulseSeconds(0)); }
+
+  /* ---------- from lesson 3: the air ---------- */
+
+  // Decibels lost over a distance in metres, at 18 degrees and 70 per cent humidity (ISO 9613-1).
+  function loss(f, metres) {
+    var T = 291.15, t = T / 293.15, h = 70 * Math.pow(10, -6.8346 * Math.pow(273.16 / T, 1.261) + 4.6151);
+    var frO = 24 + 4.04e4 * h * (0.02 + h) / (0.391 + h);
+    var frN = Math.pow(t, -0.5) * (9 + 280 * h * Math.exp(-4.170 * (Math.pow(t, -1 / 3) - 1)));
+    return metres * 8.686 * f * f * (1.84e-11 * Math.sqrt(t) + Math.pow(t, -2.5) * (
+      0.01275 * Math.exp(-2239.1 / T) / (frO + f * f / frO) + 0.1068 * Math.exp(-3352.0 / T) / (frN + f * f / frN)));
+  }
+  function throughAir(x, fs, metres) {
+    var n = 1; while (n < x.length + fs * 0.1) n *= 2;
+    var re = new Float64Array(n), im = new Float64Array(n);
+    re.set(x);
+    fft(re, im);
+    for (var i = 0; i < n; i++) { var g = Math.pow(10, -loss(Math.min(i, n - i) * fs / n, metres) / 20); re[i] *= g; im[i] *= g; }
+    fft(re, im, true);
+    return Float32Array.from(re.subarray(0, x.length));
+  }
+
+  /* ---------- step 7 ---------- */
+
+  // The flash is handled in 16 groups by distance, because sound from further away loses more to the air and
+  // is blurred for longer. Each group also meets different pockets of air, so it gets its own random blur.
+  function build(stage, fs) {
+    var pops = flash(), near = Infinity, far = 0, GROUPS = 16, lead = 0.03;
+    pops.forEach(function (p) { near = Math.min(near, p.r); far = Math.max(far, p.r); });
+    var span = (far - near) / GROUPS, out = new Float32Array(Math.ceil(((far - near) / C + 0.6) * fs));
+    for (var g = 0; g < GROUPS; g++) {
+      var from = near + g * span, middle = from + span / 2, x = new Float32Array(Math.ceil((span / C + 0.1) * fs));
+      pops.forEach(function (p) {
+        if (Math.min(GROUPS - 1, Math.floor((p.r - near) / span)) !== g) return;
+        addPulse(x, (lead + (p.r - from) / C) * fs, (stage === 1 ? 0.0005 : pulseSeconds(p.r)) * fs, p.a);
+      });
+      if (stage >= 3) x = throughAir(x, fs, middle);
+      if (stage >= 4) x = convolve(x, movingAir(fs, middle / 1000, 100 + g));
+      var start = Math.round((from - near) / C * fs);
+      for (var i = 0; i < x.length && start + i < out.length; i++) out[start + i] += x[i];
+    }
+    if (stage < 5) return out;
+    var land = randomEchoes(fs, 3000, 6, 3);
+    land[0] = 0;
+    land = throughAir(land, fs, 2000);                   // the echoes come by longer paths
+    land[0] = 1;
+    return convolve(out, setEnergy(land, 0.5));
+  }
+
+  /* ---------- the sounds on the page ---------- */
+
+  function level(x, target) {                            // sets the average level, rounding off the highest peaks
+    var sum = 0, i;
+    for (i = 0; i < x.length; i++) sum += x[i] * x[i];
+    var g = target / Math.sqrt(sum / x.length);
+    return x.map(function (v) { return 0.9 * Math.tanh(v * g / 0.9); });
+  }
+  function scale(x, g) { return x.map(function (v) { return v * g; }); }
+  function clap(fs) { var x = new Float32Array(Math.ceil(0.011 * fs)); addPulse(x, 1, 0.01 * fs, 1); return x; }
+
+  var SOUNDS = {
+    clap: function (fs) { return [scale(convolve(clap(fs), valley(fs)), 0.15)]; },
+    claps: function (fs) {
+      var two = new Float32Array(Math.round(fs / 2) + 1);
+      two[0] = 2; two[two.length - 1] = 1;
+      return [scale(convolve(convolve(clap(fs), two), valley(fs)), 0.075)];
+    },
+    valley: function (fs) { var b = burst(fs); return [scale(b, 0.2), scale(convolve(b, valley(fs)), 0.05)]; },
+    land: function (fs) { var b = scale(burst(fs), 0.2); return [convolve(b, regularEchoes(fs)), convolve(b, randomEchoes(fs, 3000, 3, 3))]; },
+    blur: function (fs) { var b = scale(scatter(fs, 40, 2, pulseSeconds(4000)), 0.35); return [b, convolve(b, movingAir(fs, 4, 5))]; },
+    own: function (fs, o) { return [scale(convolve(burst(fs), randomEchoes(fs, o.echoes, o.seconds, 3)), 0.2)]; }
+  };
+  [1, 2, 3, 4, 5].forEach(function (stage) { SOUNDS['build' + stage] = function (fs) { return [level(build(stage, fs), 0.1)]; }; });
+
+  // Joins the parts of a sound, with a pause before each.
+  function render(name, fs, options) {
+    var parts = SOUNDS[name](fs, options), at = [], n = 0;
+    parts.forEach(function (p, i) { n += Math.round((i ? 0.7 : 0.25) * fs); at.push(n); n += p.length; });
+    var out = new Float32Array(n + Math.round(0.2 * fs));
+    parts.forEach(function (p, i) { out.set(p, at[i]); });
+    return { samples: out, parts: parts };
+  }
+
+  // Questions: the answer, how close is close enough, and a hint for each likely slip.
+  var QUESTIONS = {
+    third: { answer: 4, near: 0.01, yes: 'Yes, 2 from each clap makes 4.', no: 'Not quite. Multiply each clap by the echo that arrives at 1 second, then add the two.', slips: [
+      [2, 'That is one clap alone. Both claps have an echo arriving at 1 second, so add them.'],
+      [3, 'You added the echoes without scaling them. The first clap has strength 2, so its echo is twice as strong.'],
+      [6, 'Check which echo belongs to which clap. The first clap was a whole second ago, so it is on its second echo.'],
+      [8, 'That is the result at half a second. By 1 second both claps have faded further.'],
+      [1, 'That is the last number, at one and a half seconds. At 1 second both claps still have an echo to add.'],
+      [5, 'You scaled the wrong echo. The first clap brings 2 times 1, and the second brings 1 times 2.']] },
+    fade: { answer: 35.2, near: 0.6, yes: 'Yes, about 35 milliseconds.', no: 'Not quite. Multiply 22 by 0.8, then by the square root of 4.', slips: [
+      [70.4, 'You multiplied by 4. Use the square root of 4, which is 2.'],
+      [44, 'You left out the 0.8 for ordinary turbulence.'],
+      [17.6, 'That is the time at 1 kilometre. Multiply it by the square root of 4.'],
+      [88, 'Use the square root of 4, not 4 itself, and include the 0.8.']] }
+  };
+  function judge(which, x) {
+    var q = QUESTIONS[which];
+    if (!isFinite(x)) return 'Type a number first.';
+    if (Math.abs(x - q.answer) <= q.near) return q.yes;
+    for (var i = 0; i < q.slips.length; i++) if (Math.abs(x - q.slips[i][0]) <= 0.02 * q.slips[i][0]) return q.slips[i][1];
+    return q.no;
+  }
+
+  return { convolve: convolve, blurTime: blurTime, pulseSeconds: pulseSeconds, loss: loss, render: render, judge: judge };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Lesson;
+</script>
+<script>
+(function () {
+  'use strict';
+  var ctx = null, current = null;
+  function el(id) { return document.getElementById(id); }
+
+  function stop() {
+    if (!current) return;
+    current.src.onended = null;
+    current.src.stop();
+    current = null;
+  }
+
+  function report(name, o) {
+    if (name !== 'own') return 'Finished.';
+    var rate = o.echoes / o.seconds;
+    return 'Finished. That is about ' + (rate < 10 ? rate.toFixed(1) : Math.round(rate).toLocaleString('en-GB')) + ' echoes in each second.';
+  }
+
+  // Nothing is announced when a sound starts, so that speech does not cover it.
+  function play(name, options) {
+    var key = JSON.stringify([name, options]), status = el(name + '-status');
+    var same = current && current.key === key;
+    if (current && current.status !== status) current.status.textContent = '';
+    stop();
+    if (same) { status.textContent = 'Stopped.'; return; }
+    status.textContent = '';
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    var r = Lesson.render(name, ctx.sampleRate, options);
+    var buf = ctx.createBuffer(1, r.samples.length, ctx.sampleRate), src = ctx.createBufferSource();
+    buf.getChannelData(0).set(r.samples);
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    src.onended = function () { current = null; status.textContent = report(name, options); };
+    current = { src: src, key: key, status: status };
+    src.start();
+  }
+
+  document.querySelectorAll('button[data-sound]').forEach(function (b) {
+    b.addEventListener('click', function () { play(b.dataset.sound); });
+  });
+  document.querySelectorAll('form[data-guess]').forEach(function (f) {
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var id = f.dataset.guess, status = el(id + '-status'), text = Lesson.judge(id, el(id).valueAsNumber);
+      status.textContent = '';                           // so that a repeated message is spoken again
+      setTimeout(function () { status.textContent = text; }, 50);
+    });
+  });
+  function read(id) {
+    var e = el(id), v = e.valueAsNumber;
+    if (!isFinite(v)) v = +e.defaultValue;
+    v = Math.min(+e.max, Math.max(+e.min, v));
+    if (e.valueAsNumber !== v) e.value = v;
+    return v;
+  }
+  el('own').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    play('own', { echoes: Math.round(read('echoes')), seconds: read('seconds') });
+  });
+})();
+</script>
+</body>
+</html>
