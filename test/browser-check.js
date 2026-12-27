@@ -33,8 +33,30 @@ async function main() {
   check(named('group') === names5, 'every group is exposed with its name, once');
   check(named('heading') === names5, 'every group name is exposed as a heading');
 
+  // Seeds, Alt+R and Alt+A, all pressed from a parameter, watching for any focus movement
+  const altR = () => page.key('r', 'KeyR', 82, 1), altA = () => page.key('a', 'KeyA', 65, 1);
+  const seed = () => run("document.getElementById('seed').value"), clear = () => run("document.getElementById('status').textContent = ''");
+  const boxOn = () => run("document.getElementById('newSeed').checked");
+  const still = () => run("document.activeElement.id === 'humidity' && moves === 0");
+  const gen = async () => { await clear(); await altG(); return finished(); };
+  await run("window.moves = 0; document.getElementById('humidity').focus(); addEventListener('focusin', () => moves++); addEventListener('focusout', () => moves++)");
+  check(!await boxOn(), '"New seed each time" starts off');
+  await altA(); check(/Nothing to play again/.test(await status()) && !await playing() && await still(), 'Alt+A before any generation says there is nothing to play');
+  const s0 = await seed(); let g = await gen(); await gen();
+  check(await seed() === s0 && g.includes('. Seed ' + s0 + '. '), 'off: two generations keep the same seed, and the status gives it');
+  await run("document.getElementById('stop').click()");
+  await altA(); check(await playing() && await status() === 'Playing again.' && await still(), 'Alt+A plays again and leaves focus alone');
+  await altR(); check(await boxOn() && /: on\./.test(await status()) && await still(), 'Alt+R turns the checkbox on, says so, and leaves focus alone');
+  g = await gen(); const s1 = await seed(); await gen(); const s2 = await seed();
+  check(new Set([s0, s1, s2]).size === 3 && g.includes('New seed ' + s1 + '. '), 'on: each generation has a new seed, and the status gives it');
+  await altA(); check(await seed() === s2, 'playing again does not change the seed');
+  await altR(); check(!await boxOn() && (await status()).includes('Keeping seed ' + s2), 'Alt+R turns it off and keeps the last seed');
+  await gen(); check(await seed() === s2 && await still(), 'off again: the last strike is kept');
+  await run("document.querySelectorAll('#presets button')[0].click()"); check(await seed() === s2, 'a preset leaves the seed alone');
+  await run("document.getElementById('seedBtn').click()"); check(await seed() !== s2, 'the New random seed button changes it once');
+  check(await run("document.getElementById('newSeed').labels.length === 1 && !!document.getElementById('newSeed-hint')"), 'the checkbox has a label and a hint');
+
   // Alt+G from several places, watching for any focus movement at all
-  await run("window.moves = 0; addEventListener('focusin', () => moves++); addEventListener('focusout', () => moves++)");
   for (const id of ['humidity', 'landscape', 'includeDelay', 'gen', 'replay', 'stop']) {
     await run(`document.getElementById('${id}').focus(); moves = 0; document.getElementById('status').textContent = ''`);
     await altG(); const s = await finished(); await sleep(100);

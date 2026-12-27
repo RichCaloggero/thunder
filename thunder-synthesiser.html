@@ -30,6 +30,7 @@
     margin:1rem 0; padding:.7rem .9rem; background:var(--panel);
     border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:4px;
   }
+  .seeds{align-items:center}
   .row{display:flex; flex-wrap:wrap; gap:.5rem; margin:.6rem 0}
   button{
     font:inherit; padding:.5rem .9rem; border-radius:5px; cursor:pointer;
@@ -79,13 +80,26 @@
 <p id="status" role="status" aria-live="polite">Ready. Choose a preset or set the parameters, then select Generate and play.</p>
 
 <h2>Playback</h2>
-<p class="note">Press Alt+G anywhere on the page to generate and play. Your focus stays where it is, so you can change a value, listen, and change it again.</p>
+<p class="note">These keys work anywhere on the page, and your focus stays where it is, so you can change a value, listen, and change it again.</p>
+<ul class="note">
+  <li>Alt+G: generate and play</li>
+  <li>Alt+A: play again</li>
+  <li>Alt+R: turn "New seed each time" on or off</li>
+</ul>
 <div class="row">
   <button type="button" id="gen" class="primary" aria-keyshortcuts="Alt+G">Generate and play</button>
-  <button type="button" id="replay" disabled>Play again</button>
+  <button type="button" id="replay" aria-keyshortcuts="Alt+A" disabled>Play again</button>
   <button type="button" id="stop" aria-disabled="true">Stop</button>
   <button type="button" id="dl" disabled>Download WAV</button>
 </div>
+<div class="row seeds">
+  <span>
+    <input type="checkbox" id="newSeed" autocomplete="off" aria-keyshortcuts="Alt+R" aria-describedby="newSeed-hint">
+    <label for="newSeed">New seed each time</label>
+  </span>
+  <button type="button" id="seedBtn">New random seed</button>
+</div>
+<p class="note" id="newSeed-hint">On, every generation is a different strike. Off, the lightning stays the same, so you hear only what you changed. The seed itself is in the Output group.</p>
 
 <h2>Presets</h2>
 <p class="note">Each preset sets every parameter at once. Generate afterwards to hear it.</p>
@@ -1073,16 +1087,12 @@ GROUPS.forEach(function(g, gi){
 });
 GROUPS.forEach(function(g){ g.details.addEventListener('toggle', saveOpenGroups); });
 
-var seedRow = document.createElement('div');
-seedRow.className = 'row';
-var seedBtn = document.createElement('button');
-seedBtn.type = 'button'; seedBtn.textContent = 'New random seed';
-seedBtn.addEventListener('click', function(){
-  document.getElementById('seed').value = 1 + Math.floor(Math.random() * 999999998);
-  say('New seed set: ' + document.getElementById('seed').value + '. Generate to hear it.');
+function newSeed(){
+  return document.getElementById('seed').value = 1 + Math.floor(Math.random() * 999999998);
+}
+document.getElementById('seedBtn').addEventListener('click', function(){
+  say('New seed set: ' + newSeed() + '. Generate to hear it.');
 });
-seedRow.appendChild(seedBtn);
-form.appendChild(seedRow);
 
 /* ---------------- presets ---------------- */
 var prow = document.getElementById('presets');
@@ -1091,7 +1101,7 @@ PRESETS.forEach(function(pr){
   b.type = 'button'; b.textContent = pr.name;
   b.addEventListener('click', function(){
     setParams(Object.assign({}, TC.DEFAULTS, EXTRA_DEFAULTS, pr.p,
-      { seed: 1 + Math.floor(Math.random() * 999999998) }));
+      { seed: document.getElementById('seed').value }));          // only the seed controls change the seed
     say('Preset loaded: ' + pr.name + '. Select Generate and play.');
   });
   prow.appendChild(b);
@@ -1257,6 +1267,8 @@ function generate(){
   busy = true;
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
+  var fresh = document.getElementById('newSeed').checked;
+  if (fresh) newSeed();
   var p = getParams();
   say('Generating. This can take a few seconds, or longer with extreme settings.');
   setTimeout(function(){
@@ -1310,7 +1322,7 @@ function generate(){
     showStrike(strike, p.strikeType);
     eachControl(function(it){ if (it.nat && (p[it.id] < it.nat[0] || p[it.id] > it.nat[1])) beyond.push(it.label); });
 
-    var msg = 'Generated in ' + ms + ' milliseconds. ' + limited.join('')
+    var msg = 'Generated in ' + ms + ' milliseconds. ' + (fresh ? 'New seed ' : 'Seed ') + p.seed + '. ' + limited.join('')
       + 'Strike of ' + big(strike.amps, 'amps') + ', ' + big(strike.volts, 'volts') + ', ' + big(strike.watts, 'watts') + '. '
       + 'Sound lasts ' + fmt(res.info.durationS, 1) + ' seconds. '
       + 'Estimated peak ' + fmt(res.info.peakSPL, 0) + ' decibels SPL at the listener, '
@@ -1333,14 +1345,23 @@ function generate(){
 }
 
 document.getElementById('gen').addEventListener('click', generate);
+function replay(){
+  if (busy) return;
+  if (!lastBuf){ say('Nothing to play again yet. Generate first.'); return; }
+  say('Playing again.'); play();
+}
+function toggleNewSeed(){
+  var box = document.getElementById('newSeed');
+  box.checked = !box.checked;
+  say(box.checked ? 'New seed each time: on.' : 'New seed each time: off. Keeping seed ' + document.getElementById('seed').value + '.');
+}
+var SHORTCUTS = { KeyG: generate, KeyA: replay, KeyR: toggleNewSeed };
 document.addEventListener('keydown', function(ev){
-  if (ev.code !== 'KeyG' || !ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  if (!SHORTCUTS.hasOwnProperty(ev.code) || !ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
   ev.preventDefault();
-  if (!ev.repeat) generate();
+  if (!ev.repeat) SHORTCUTS[ev.code]();
 });
-document.getElementById('replay').addEventListener('click', function(){
-  if (lastBuf){ say('Playing again.'); play(); }
-});
+document.getElementById('replay').addEventListener('click', replay);
 document.getElementById('stop').addEventListener('click', function(){
   if (!current) return;
   stopAudio(); say('Stopped.');

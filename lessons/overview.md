@@ -224,7 +224,7 @@ The earlier version used eight delay lines that fed back into one another. This 
 2. Set turbulence back to 0.8. Each crack becomes a softer burst.
 3. Set landscape reverberation back to 1. The bursts join into rolling thunder.
 
-Changing one control at a time keeps the same seed, so you are always hearing the same flash. Loading a preset picks a new seed.
+Changing one control at a time keeps the same seed, so you are always hearing the same flash. Loading a preset keeps the seed too. To hear a different flash every time, turn on "New seed each time" with Alt+R. Alt+A plays the last sound again.
 
 ## Stage 5: finishing
 
