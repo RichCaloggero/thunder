@@ -95,6 +95,10 @@
 
 <h2>Computed physics</h2>
 <p class="note" id="readout-note">Figures from the most recent generation.</p>
+<h3>Power of the strike</h3>
+<p class="note">Estimates of the right order, worked out from the energy per metre and the length of the channel.</p>
+<dl id="strike"><dt>Status</dt><dd>Nothing generated yet.</dd></dl>
+<h3>Sound and air</h3>
 <dl id="readout"><dt>Status</dt><dd>Nothing generated yet.</dd></dl>
 
 <h2>How it works</h2>
@@ -155,8 +159,32 @@
   inversion and the shadow disappears, and the same flash carries far further.
 </p>
 
+<h3>Beyond nature</h3>
+<p>
+  Most controls accept values far outside anything found in nature, and each hint gives both
+  ranges. Within the natural range the model is unchanged. Beyond it, four things keep the
+  result physically sensible. The front of a very strong pulse stays sharp instead of
+  stretching with the pulse, because stronger shocks are steeper. You are never placed inside the
+  blast itself. The low-pressure half of a wave cannot go below a vacuum. The blur from
+  turbulence stops growing at a second and a half.
+</p>
+
+<h3>Amps, volts and watts</h3>
+<p>
+  The heat in each metre of channel goes as the square of its electric charge, and the current goes
+  as the charge, so four times the energy means twice the current and twice the voltage. The scale is
+  set by a typical first stroke: 30 thousand amps and a thousandth of a coulomb per metre at
+  100 kilojoules per metre. The voltage is twice the total energy divided by the total charge.
+  An electron volt is a unit of energy, not of voltage: it is the energy one electron gains
+  from one volt. That is why a whole flash comes to such an enormous number of them.
+</p>
+
 <h3>Honest about the approximations</h3>
 <ul>
+  <li>The electrical figures are scaled from typical lightning, not simulated, and do not affect the sound.
+      The energy counted is only the heat in the channel.</li>
+  <li>Outside the natural range the sound is an extrapolation. The absorption formula in particular
+      was never meant for extreme temperatures.</li>
   <li>Absorption follows the ISO curve exactly at every frequency, but paths are sorted
       into 24 groups by length and each group shares one curve.</li>
   <li>Refraction is a geometric shadow-height test, not a ray trace. Inside the
@@ -249,7 +277,7 @@
     var pa = 101325, pr = 101325;
     var T = tC + 273.15, T0 = 293.15, T01 = 273.16;
     var psatRatio = Math.pow(10, -6.8346 * Math.pow(T01 / T, 1.261) + 4.6151);
-    var h = rh * psatRatio * (pr / pa);                   // % molar water vapour
+    var h = Math.min(100, rh * psatRatio * (pr / pa));    // % molar water vapour; 100 is pure steam
     var frO = (pa / pr) * (24 + 4.04e4 * h * (0.02 + h) / (0.391 + h));
     var frN = (pa / pr) * Math.pow(T / T0, -0.5) *
               (9 + 280 * h * Math.exp(-4.170 * (Math.pow(T / T0, -1 / 3) - 1)));
@@ -266,15 +294,30 @@
 
   /* ---------- FFT, used for exact absorption, scattering and reverberation ---------- */
 
-  var twCache = {};
+  // Twiddle factors for butterflies of half-size h sit together at h to 2h - 1, so one
+  // table serves every length and is read in order.
+  var twC = new Float64Array(1), twS = new Float64Array(1);
+  function growTwiddles(n) {
+    twC = new Float64Array(n); twS = new Float64Array(n);
+    for (var h = 1; h < n; h <<= 1)
+      for (var k = 0; k < h; k++) { twC[h + k] = Math.cos(2 * Math.PI * k / (2 * h)); twS[h + k] = Math.sin(2 * Math.PI * k / (2 * h)); }
+  }
+  // Butterflies of half-size h0 up to h1 over samples from `from` to `to`.
+  function butterflies(re, im, sg, from, to, h0, h1) {
+    for (var half = h0; half < h1; half <<= 1) {
+      for (var i = from; i < to; i += 2 * half) {
+        for (var j = i, k = half; j < i + half; j++, k++) {
+          var wr = twC[k], wi = sg * twS[k], q = j + half;
+          var xr = re[q] * wr - im[q] * wi, xi = re[q] * wi + im[q] * wr;
+          re[q] = re[j] - xr; im[q] = im[j] - xi; re[j] += xr; im[j] += xi;
+        }
+      }
+    }
+  }
   // In-place radix-2 complex FFT. A stereo pair travels as one complex signal.
   function fft(re, im, inverse) {
-    var n = re.length, i, j, k, t;
-    var tw = twCache[n];
-    if (!tw) {
-      tw = twCache[n] = { c: new Float64Array(n / 2), s: new Float64Array(n / 2) };
-      for (i = 0; i < n / 2; i++) { tw.c[i] = Math.cos(2 * Math.PI * i / n); tw.s[i] = Math.sin(2 * Math.PI * i / n); }
-    }
+    var n = re.length, i, j, t, block = Math.min(n, 32768);
+    if (twC.length < n) growTwiddles(n);
     for (i = 1, j = 0; i < n; i++) {
       var bit = n >> 1;
       for (; j & bit; bit >>= 1) j ^= bit;
@@ -282,16 +325,8 @@
       if (i < j) { t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
     }
     var sg = inverse ? 1 : -1;
-    for (var half = 1; half < n; half <<= 1) {
-      var step = n / (2 * half);
-      for (i = 0; i < n; i += 2 * half) {
-        for (j = i, k = 0; j < i + half; j++, k += step) {
-          var wr = tw.c[k], wi = sg * tw.s[k], q = j + half;
-          var xr = re[q] * wr - im[q] * wi, xi = re[q] * wi + im[q] * wr;
-          re[q] = re[j] - xr; im[q] = im[j] - xi; re[j] += xr; im[j] += xi;
-        }
-      }
-    }
+    for (i = 0; i < n; i += block) butterflies(re, im, sg, i, i + block, 1, block);   // blocks that fit in cache
+    butterflies(re, im, sg, 0, n, block, n);
     if (inverse) for (i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
   }
   function pow2(n) { var m = 256; while (m < n) m <<= 1; return m; }
@@ -411,7 +446,7 @@
       cloudTree([D, 0, p.cloudBaseM + 600 + rnd() * 900], metres, 2 + Math.min(4, p.branches), 0.8);
     } else {
       curAgain = true;
-      var main = walk([D, 0, 0], [0, 0, 1], Math.round(p.cloudBaseM * 2.2 / SEG_L),
+      var main = walk([D, 0, 0], [0, 0, 1], Math.max(1, Math.round(p.cloudBaseM * 2.2 / SEG_L)),
                       [0, 0, 1], 0.30, 1.0, 0.7, p.cloudBaseM);
       curAgain = false;
       var nMain = segs.length;
@@ -426,7 +461,7 @@
                        pd[2] + (bb[0][2] * Math.cos(ph2) + bb[1][2] * Math.sin(ph2)) * ang]);
         walk(par.b, bd, Math.round((200 + rnd() * 900) / SEG_L), null, 0, par.w * 0.5, par.w * 0.15);
       }
-      if (metres > 0) cloudTree(main.pos, metres, Math.max(3, p.strokes + 1), 0.8);
+      if (metres > 0) cloudTree(main.pos, metres, Math.min(7, Math.max(3, p.strokes + 1)), 0.8);   // strokes past the seventh find no new cloud
     }
     return segs;
   };
@@ -465,6 +500,34 @@
       else v = (tailV *= rec);
       buf[i] += amp * v;
     }
+  }
+
+  // The same pulse at a cost that does not depend on its length, for extreme settings
+  // with very long pulses or very many of them. Only the front is written out. The fall
+  // and recovery are polynomials, so it is enough to note the value, slope and curvature
+  // where each starts and stops, and add everything up once in finishRamps. The recovery
+  // is a parabola of the same area in place of the exponential.
+  function newRamps(n) { return [new Float64Array(n), new Float64Array(n), new Float64Array(n)]; }
+  function addRamp(rp, s, e, A, B, C) {             // A + B k + C k^2 for k = 0 at s, up to e
+    var n = rp[0].length, k = e - s;
+    if (s >= n || k <= 0) return;
+    rp[0][s] += A; rp[1][s] += B + C; rp[2][s] += 2 * C;
+    if (e >= n) return;
+    rp[0][e] -= A + B * k + C * k * k; rp[1][e] -= B + C + 2 * C * k; rp[2][e] -= 2 * C;
+  }
+  function addNWaveFast(buf, rp, t0, T, rise, amp) {
+    var nr = Math.max(1.5, rise), fall = Math.max(2, T), trough = 0.6;
+    var tz = nr + fall / (1 + trough), te = nr + fall;
+    var W = 3 * (0.5 * tz - 0.5 * trough * (te - tz)) / trough;
+    var s = Math.max(0, Math.ceil(t0)), s1 = Math.max(0, Math.ceil(t0 + nr)), s2 = Math.max(s1, Math.ceil(t0 + te));
+    for (var i = s, e = Math.min(buf.length, s1); i < e; i++) { var x = (i - t0) / nr; buf[i] += amp * x * x * (3 - 2 * x); }
+    var slope = (1 + trough) / fall, u = 1 - (s2 - t0 - te) / W;
+    addRamp(rp, s1, s2, amp * (1 - slope * (s1 - t0 - nr)), -amp * slope, 0);
+    addRamp(rp, s2, Math.ceil(t0 + te + W), -amp * trough * u * u, 2 * amp * trough * u / W, -amp * trough / (W * W));
+  }
+  function finishRamps(buf, rp) {
+    var a = 0, b = 0, c = 0;
+    for (var i = 0; i < buf.length; i++) { a += rp[0][i]; b += rp[1][i]; c += rp[2][i]; buf[i] += a; a += b; b += c; }
   }
 
   /* ---------- the landscape as one dense impulse response ---------- */
@@ -574,12 +637,36 @@
     return 10 * Math.log10(wet / Math.max(dry, 1e-30));
   }
 
+  /* ---------- electrical size of the strike ----------
+     Heat per metre goes as charge squared, and current goes as charge, so both
+     follow the square root of the energy. Anchors: at 100 kJ/m, a median first
+     stroke of 30 kA and a channel holding 1 millicoulomb per metre.
+     sumE and sumQ are metres of channel weighted by relative heat and charge.  */
+  TC.electrical = function (energyKJm, sumE, sumQ) {
+    var size = Math.sqrt(energyKJm / 100);
+    var joules = energyKJm * 1000 * sumE, coulombs = 1e-3 * size * sumQ;
+    var amps = 30000 * size, volts = 2 * joules / coulombs;   // stored energy is half charge times voltage
+    return { amps: amps, volts: volts, watts: amps * volts, joules: joules, coulombs: coulombs,
+             electronVolts: joules / 1.602177e-19, typical: size };
+  };
+
+  // Air can be squeezed without limit but not emptied past a vacuum, so the
+  // low-pressure half of a wave flattens as it nears minus one atmosphere.
+  // Nothing changes until a fifth of an atmosphere, about 180 dB SPL.
+  TC.vacuumLimit = function (pa) {
+    var P0 = 101325, knee = 0.2 * P0;
+    return pa >= -knee ? pa : -knee - (P0 - knee) * Math.tanh((-pa - knee) / (P0 - knee));
+  };
+
   /* ---------- main render ---------- */
 
   TC.CAL = 14.0; // Pa; overall source-strength calibration
 
   TC.render = function (p, fs) {
     p = Object.assign({}, TC.DEFAULTS, p);
+    p.energyKJm = Math.max(0.001, p.energyKJm);
+    p.strokes = Math.max(1, Math.round(p.strokes));
+    p.branches = Math.max(0, Math.round(p.branches));
     var rnd = TC.mulberry32(p.seed >>> 0);
     var c = TC.soundSpeed(p.tempC);
     var segs = TC.buildChannel(p, rnd);
@@ -587,6 +674,10 @@
     var E = p.energyKJm * 1000;                       // J per metre
     var Rrel = Math.sqrt(E / (Math.PI * 101325));     // relaxation radius, m
     var T0 = 2 * Rrel / c;                            // intrinsic pulse width, s
+    // Stronger shocks have sharper fronts. Up to 3000 kJ/m the front is a fixed share
+    // of the pulse; beyond that the pulse keeps growing but its front does not.
+    var front = 0.04 * Math.min(1, Math.sqrt(3000 / p.energyKJm));
+    var rNear = Math.max(15, Rrel);                   // no closer than the edge of the blast
     var dcdz = 0.607 * (-p.lapseKkm / 1000);          // sound-speed gradient, 1/s
     var Rc = dcdz < 0 ? c / Math.abs(dcdz) : Infinity; // ray curvature radius
 
@@ -594,10 +685,11 @@
     function stretchAt(r) { return 1 + 0.25 * Math.log(1 + r / (100 * Rrel)); }
 
     var strokeAmp = [1, 0.62, 0.5, 0.44, 0.40, 0.36], strokeT = [0], k;
+    for (k = 6; k < p.strokes; k++) strokeAmp.push(strokeAmp[k - 1] * 0.97);
     for (k = 1; k < p.strokes; k++) strokeT.push(strokeT[k - 1] + (p.strokeGapMs / 1000) * (0.6 + 0.8 * rnd()));
 
     var items = [], chanLen = 0, stepLen = 0, shadowLen = 0, minR = Infinity, minReff = Infinity, maxR = 0;
-    var tMin = Infinity, tMax = 0;
+    var tMin = Infinity, tMax = 0, sumE = 0, sumQ = 0;
     var kink = 0.05 + 0.22 * p.microTort;
     var fGround = 150 + 4000 * p.groundRefl * p.groundRefl; // soft ground dulls its reflection
     var slowS = 0, slowJ = 0;                               // slowly varying strength and delay
@@ -625,7 +717,7 @@
             shadow = Math.pow(10, -18 * fsh / 20); extraPath = 1 + 1.5 * fsh; shadowLen += L;
           }
         }
-        var dz = mz - 1.6, r = Math.max(15, Math.hypot(mx, my, dz));
+        var dz = mz - 1.6, r = Math.max(rNear, Math.hypot(mx, my, dz));
         if (r < minR) minR = r;
         var reff = r * extraPath;
         if (reff > maxR) maxR = reff;
@@ -642,6 +734,7 @@
         var last = s.again ? p.strokes - 1 : s.st;
         for (k = s.st; k <= last; k++) {
           var sg = s.again ? strokeAmp[k] : 0.8 + 0.2 * strokeAmp[k];
+          sumE += L * s.w * s.w * sg * sg; sumQ += L * s.w * sg;
           var amp = base * sg * Math.exp(0.45 * slowS + 0.5 * TC.gauss(rnd));
           var t = r / c + strokeT[k] + p.turbulence * km * (0.0008 * slowJ + 0.0005 * TC.gauss(rnd));
           items.push({ t: t, a: amp, T: T * (0.8 + 0.4 * rnd()), r: reff, lat: lat, itd: itd, g: tGround,
@@ -653,7 +746,8 @@
     }
 
     var env = TC.buildEnvironment(p, c, fs);
-    var pre = 0.15, scTau = function (r) { return p.turbulence * 0.022 * Math.sqrt(r / 1000); };
+    var pre = 0.15, scTau = function (r) { return Math.min(1.5, p.turbulence * 0.022 * Math.sqrt(r / 1000)); };
+    if (tMax > tMin + 75) items = items.filter(function (q) { return q.t < tMin + 75; });  // past the end of the render
     var dur = Math.min(75, tMax - tMin + pre + 0.3 + 6 * scTau(maxR) + (env.len / fs) * 0.9);
     var len = Math.ceil(dur * fs);
     var out = [new Float32Array(len), new Float32Array(len)];
@@ -666,6 +760,9 @@
       bi = Math.min(NB - 1, Math.floor(NB * (Math.log(items[m].r) - lgLo) / lgSpan));
       (bins[bi] || (bins[bi] = [])).push(items[m]);
     }
+    var work = 0;                                     // samples to write if every pulse is written in full
+    for (m = 0; m < items.length; m++) work += 18 * items[m].T * fs;
+    var fast = work > 4e9;
     for (bi = 0; bi < NB; bi++) {
       var list = bins[bi];
       if (!list) continue;
@@ -675,23 +772,36 @@
       }
       rBin /= list.length;
       var tau = scTau(rBin), guard = 0.03 + rBin * 5e-6;
-      var nB = pow2(Math.ceil((t1 - t0 + 2 * guard + 4 * Tm + 8 * tau + 0.02) * fs));
-      var re = new Float64Array(nB), im = new Float64Array(nB);
+      // A group lasting over half a minute is worked out in sections, which add up to the same thing.
+      var extra = 2 * guard + 4 * Tm + 8 * tau + 0.02, span = t1 - t0, parts = [list];
+      if (span > 30) {
+        span = Math.max(4, 2 * extra); parts = [];
+        for (m = 0; m < list.length; m++) { i = Math.floor((list[m].t - t0) / span); (parts[i] || (parts[i] = [])).push(list[m]); }
+      }
+      var nB = pow2(Math.ceil((span + extra) * fs)), kr = null, ki = null, tBin = t0;
+      for (var pi = 0; pi < parts.length; pi++) {
+      list = parts[pi];
+      if (!list) continue;
+      t0 = tBin + pi * span;
+      var re = new Float64Array(nB), im = new Float64Array(nB), rl = fast && newRamps(nB), rr2 = fast && newRamps(nB);
+      var pulse = function (e, at, T, rise, amp) {
+        if (fast) addNWaveFast(e ? im : re, e ? rr2 : rl, at, T, rise, amp); else addNWave(e ? im : re, at, T, rise, amp);
+      };
       for (m = 0; m < list.length; m++) {
-        var it = list[m], s0 = (it.t - t0 + guard) * fs, Ts = it.T * fs, rise = 0.04 * Ts;
+        var it = list[m], s0 = (it.t - t0 + guard) * fs, Ts = it.T * fs, rise = front * Ts;
         for (e = 0; e < 2; e++) {
-          var side = e ? -1 : 1, buf = e ? im : re, se = s0 - side * it.itd * fs;
+          var side = e ? -1 : 1, se = s0 - side * it.itd * fs;
           var gl = it.a * (1 + 0.2 * side * it.lat), gh = it.a * (1 + 0.6 * side * it.lat);
-          addNWave(buf, se, Ts, rise, gl);
+          pulse(e, se, Ts, rise, gl);
           // sub-metre structure: one short crack somewhere inside the pulse
-          if (it.cr > 0) addNWave(buf, se + it.cO * Ts, Ts * it.cT, rise * it.cT, gh * it.cr);
+          if (it.cr > 0) pulse(e, se + it.cO * Ts, Ts * it.cT, rise * it.cT, gh * it.cr);
           if (p.groundRefl > 0.001)
-            addNWave(buf, se + it.g * fs, Ts, rise + 0.35 / fGround * fs, gl * p.groundRefl);
+            pulse(e, se + it.g * fs, Ts, rise + 0.35 / fGround * fs, gl * p.groundRefl);
         }
       }
+      if (fast) { finishRamps(re, rl); finishRamps(im, rr2); }
       fft(re, im);
-      var kr = null, ki = null;
-      if (tau > 0) {
+      if (tau > 0 && !kr) {
         kr = new Float64Array(nB); ki = new Float64Array(nB);
         var rs = TC.mulberry32(((p.seed >>> 0) ^ (bi * 7919 + 1)) >>> 0), nK = Math.min(nB, Math.ceil(8 * tau * fs)), ek = 0;
         for (i = 0; i < nK; i++) {
@@ -728,9 +838,11 @@
         re[i] *= ew; im[i] *= ew; re[nB - 1 - i] *= ew; im[nB - 1 - i] *= ew;
       }
       for (i = Math.max(0, -o0); i < nB && o0 + i < len; i++) { out[0][o0 + i] += re[i]; out[1][o0 + i] += im[i]; }
+      }
     }
 
     var wetDb = applyEnvironment(out, env);
+    for (e = 0; e < 2; e++) for (i = 0; i < len; i++) if (out[e][i] < -20000) out[e][i] = TC.vacuumLimit(out[e][i]);
 
     /* ----- reduce infrasound below about 19 Hz, fade the end, measure ----- */
     var peak = 0, sumsq = 0, hp = Math.exp(-2 * Math.PI * 12 / fs), nf = Math.min(len, Math.round(0.8 * fs));
@@ -761,6 +873,7 @@
         shadowFraction: chanLen > 0 ? shadowLen / chanLen : 0,
         segments: segs.length << SPLIT,
         relaxRadiusM: Rrel,
+        strike: TC.electrical(p.energyKJm, sumE, sumQ),
         pulseMs: T0 * 1000,
         peakHz: 1 / T0,
         pulseArrMs: T0 * stretchAt(minR) * 1000,
@@ -786,48 +899,50 @@
 'use strict';
 var TC = window.ThunderCore;
 
-/* ---------------- control definitions ---------------- */
+/* ---------------- control definitions ----------------
+   nat is the range found in nature; min and max are what the model will accept.
+   The hint for a control with a nat range states both. */
 var GROUPS = [
   { legend:'Discharge', items:[
     { id:'strikeType', type:'select', label:'Discharge type',
       options:[['cg','Cloud to ground'],['ic','Intracloud']],
       hint:'Cloud to ground gives a sharp onset. Intracloud is longer, more horizontal and further from you, so it is nearly all rumble.' },
     { id:'energyKJm', type:'number', label:'Energy per metre of channel (kJ/m)',
-      min:10, max:3000, step:10,
-      hint:'Sets the relaxation radius, and so both the loudness and the pitch of the source pulse. 10 to 3000; 50 to 200 is typical. Bigger means lower and louder.' },
-    { id:'strokes', type:'number', label:'Return strokes', min:1, max:6, step:1,
-      hint:'Most flashes contain three or four. Later strokes re-use the main channel, more weakly, and light up new parts of the cloud. 1 to 6.' },
+      nat:[10,3000], min:0, max:1000000, step:10,
+      hint:'Sets the relaxation radius, and so both the loudness and the pitch of the source pulse. 50 to 200 is typical. Bigger means lower and louder. 0 counts as 1 joule per metre. Past 3000 the front of the pulse stays sharp while its body goes on getting deeper.' },
+    { id:'strokes', type:'number', label:'Return strokes', nat:[1,6], min:1, max:50, step:1,
+      hint:'Most flashes contain three or four. Later strokes re-use the main channel, more weakly, and light up new parts of the cloud.' },
     { id:'strokeGapMs', type:'number', label:'Interval between strokes (ms)',
-      min:15, max:150, step:5,
-      hint:'Typically 40 to 80 milliseconds. 15 to 150.' }
+      nat:[15,150], min:0, max:1000, step:5,
+      hint:'Typically 40 to 80 milliseconds. Many strokes at very short intervals run together into a buzz.' }
   ]},
   { legend:'Channel geometry', items:[
     { id:'distanceKm', type:'number', label:'Distance to the flash (km)',
-      min:0.1, max:30, step:0.1,
-      hint:'Horizontal distance to the strike point. 0.1 to 30.' },
+      nat:[0.1,30], min:0, max:300, step:0.1,
+      hint:'Horizontal distance to the strike point.' },
     { id:'cloudBaseM', type:'number', label:'Cloud base height (m)',
-      min:400, max:6000, step:100,
-      hint:'Height of the vertical part of the channel. 400 to 6000.' },
+      nat:[400,6000], min:0, max:30000, step:100,
+      hint:'Height of the vertical part of the channel.' },
     { id:'cloudKm', type:'number', label:'Channel length inside the cloud (km)',
-      min:0, max:30, step:1,
-      hint:'Horizontal leaders spreading through the cloud. This is the main control of how long the thunder rolls. 0 to 30.' },
+      nat:[0,30], min:0, max:200, step:1,
+      hint:'Horizontal leaders spreading through the cloud. This is the main control of how long the thunder rolls. The sound is cut off after 75 seconds.' },
     { id:'tortuosityDeg', type:'number', label:'Tortuosity (degrees per segment)',
-      min:0, max:35, step:1,
-      hint:'How much the channel zigzags. Zero gives a straight rod and a dull single thump. 0 to 35.' },
-    { id:'branches', type:'number', label:'Branches', min:0, max:10, step:1,
-      hint:'Side channels off the main leader. They add texture to the first second. 0 to 10.' },
-    { id:'microTort', type:'number', label:'Micro-tortuosity (0 to 1)',
-      min:0, max:1, step:0.05,
+      nat:[0,35], min:0, max:180, step:1,
+      hint:'How much the channel zigzags. Zero gives a straight rod and a dull single thump.' },
+    { id:'branches', type:'number', label:'Branches', nat:[0,10], min:0, max:100, step:1,
+      hint:'Side channels off the main leader. They add texture to the first second.' },
+    { id:'microTort', type:'number', label:'Micro-tortuosity',
+      nat:[0,1], min:0, max:5, step:0.05,
       hint:'Sub-metre kinks. This is where the high-frequency crack comes from. It is destroyed by distance, so it only matters close up.' }
   ]},
   { legend:'Atmosphere', items:[
-    { id:'tempC', type:'number', label:'Air temperature (°C)', min:-20, max:45, step:1,
-      hint:'Affects the speed of sound and the absorption curve. −20 to 45.' },
-    { id:'humidity', type:'number', label:'Relative humidity (%)', min:1, max:100, step:1,
-      hint:'Dry air absorbs high frequencies far more strongly than damp air. Try 10 against 90. 1 to 100.' },
-    { id:'lapseKkm', type:'number', label:'Lapse rate (K per km)', min:-6, max:12, step:0.5,
-      hint:'Temperature fall with height. Positive is normal and creates an acoustic shadow. Negative is an inversion and lets thunder carry. −6 to 12.' },
-    { id:'turbulence', type:'number', label:'Turbulence (0 to 3)', min:0, max:3, step:0.1,
+    { id:'tempC', type:'number', label:'Air temperature (°C)', nat:[-20,45], min:-100, max:300, step:1,
+      hint:'Affects the speed of sound and the absorption curve.' },
+    { id:'humidity', type:'number', label:'Relative humidity (%)', nat:[1,100], min:0, max:1000, step:1,
+      hint:'Dry air absorbs high frequencies far more strongly than damp air. Try 10 against 90.' },
+    { id:'lapseKkm', type:'number', label:'Lapse rate (K per km)', nat:[-6,12], min:-100, max:100, step:0.5,
+      hint:'Temperature fall with height. Positive is normal and creates an acoustic shadow. Negative is an inversion and lets thunder carry.' },
+    { id:'turbulence', type:'number', label:'Turbulence', nat:[0,3], min:0, max:30, step:0.1,
       hint:'Scattering by eddies. Smears each arrival into its neighbours, more so with distance. 0 leaves every pulse sharp and separate.' }
   ]},
   { legend:'Landscape', items:[
@@ -835,12 +950,12 @@ var GROUPS = [
       options:[['open','Open plain'],['forest','Forest edge'],['hills','Rolling hills'],
                ['mountains','Mountain valley'],['town','Town, among buildings']],
       hint:'Terrain the sound reaches you through. Sets what hill faces, treelines or walls scatter back, and the length and colour of the outdoor reverberation.' },
-    { id:'reverbAmt', type:'number', label:'Landscape reverberation (0 to 2)',
-      min:0, max:2, step:0.1,
+    { id:'reverbAmt', type:'number', label:'Landscape reverberation',
+      nat:[0,2], min:0, max:20, step:0.1,
       hint:'1 is typical for the chosen surroundings. 0 gives the free-field sound alone.' },
-    { id:'groundRefl', type:'number', label:'Ground reflection (0 to 1)',
-      min:0, max:1, step:0.05,
-      hint:'0 is deep snow, about 0.4 is grass, 1 is water or wet tarmac. Soft ground also dulls the reflected sound. Produces comb filtering.' }
+    { id:'groundRefl', type:'number', label:'Ground reflection',
+      nat:[0,1], min:0, max:5, step:0.05,
+      hint:'0 is deep snow, about 0.4 is grass, 1 is water or wet tarmac. Soft ground also dulls the reflected sound. Produces comb filtering. Above 1 the ground returns more than it receives.' }
   ]},
   { legend:'Output', items:[
     { id:'seed', type:'number', label:'Random seed', min:1, max:999999999, step:1,
@@ -848,10 +963,10 @@ var GROUPS = [
     { id:'levelMode', type:'select', label:'Level mode',
       options:[['phys','Physical, 0 dBFS is 120 dB SPL'],['auto','Automatic, peak at −6 dBFS']],
       hint:'Physical keeps real relative loudness, so distant thunder is quiet. Automatic makes every distance equally audible.' },
-    { id:'gainDb', type:'number', label:'Output gain (dB)', min:-20, max:60, step:1,
-      hint:'Applied after the level mode. −20 to 60.' },
-    { id:'brightDb', type:'number', label:'Brightness (dB)', min:0, max:18, step:1,
-      hint:'Playback-only high shelf above 300 Hz. Not physical. Use it if your speakers have no bass. 0 to 18.' },
+    { id:'gainDb', type:'number', label:'Output gain (dB)', min:-120, max:120, step:1,
+      hint:'Applied after the level mode. −120 to 120.' },
+    { id:'brightDb', type:'number', label:'Brightness (dB)', min:0, max:40, step:1,
+      hint:'Playback-only high shelf above 300 Hz. Not physical. Use it if your speakers have no bass. 0 to 40.' },
     { id:'includeDelay', type:'checkbox', label:'Include the silent flash-to-bang delay before the sound',
       hint:'Adds the real travel-time silence, capped at 30 seconds.' }
   ]}
@@ -899,6 +1014,11 @@ var PRESETS = [
 ];
 
 /* ---------------- build the form ---------------- */
+function rangeText(it){
+  function n(v){ return String(v).replace('-', '−'); }
+  return it.nat ? ' Natural range ' + n(it.nat[0]) + ' to ' + n(it.nat[1]) + '; accepts ' + n(it.min) + ' to ' + n(it.max) + '.' : '';
+}
+function eachControl(fn){ GROUPS.forEach(function(g){ g.items.forEach(fn); }); }
 var form = document.getElementById('params');
 GROUPS.forEach(function(g){
   var fs = document.createElement('fieldset');
@@ -922,7 +1042,7 @@ GROUPS.forEach(function(g){
     }
     el.id = it.id;
     var hint = document.createElement('p');
-    hint.className = 'hint'; hint.id = it.id + '-hint'; hint.textContent = it.hint;
+    hint.className = 'hint'; hint.id = it.id + '-hint'; hint.textContent = it.hint + rangeText(it);
     el.setAttribute('aria-describedby', hint.id);
     if (it.type === 'checkbox') { wrap.appendChild(el); var box = document.createElement('div');
       box.appendChild(lab); box.appendChild(hint); wrap.appendChild(box); }
@@ -958,6 +1078,7 @@ PRESETS.forEach(function(pr){
 });
 
 /* ---------------- parameter plumbing ---------------- */
+var limited = [];                 // values the last getParams had to bring into range
 function setParams(p){
   Object.keys(p).forEach(function(k){
     var el = document.getElementById(k);
@@ -967,6 +1088,7 @@ function setParams(p){
 }
 function getParams(){
   var p = {};
+  limited = [];
   GROUPS.forEach(function(g){ g.items.forEach(function(it){
     var el = document.getElementById(it.id);
     if (it.type === 'checkbox') p[it.id] = el.checked;
@@ -974,7 +1096,9 @@ function getParams(){
     else {
       var v = parseFloat(el.value);
       if (!isFinite(v)) v = (TC.DEFAULTS[it.id] !== undefined ? TC.DEFAULTS[it.id] : EXTRA_DEFAULTS[it.id]);
+      var typed = v;
       v = Math.min(it.max, Math.max(it.min, v));
+      if (v !== typed) limited.push(it.label + ' was limited to ' + v + '. ');
       if (parseFloat(el.value) !== v) el.value = v;   // leave a field being edited alone
       p[it.id] = v;
     }
@@ -1028,8 +1152,39 @@ function makeWav(l, r, fs){
 
 function fmt(x, d){ return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
 
+// Large numbers in words, because a screen reader reads those better than prefixes.
+function big(x, unit){
+  var names = ['', ' thousand', ' million', ' billion', ' trillion', ' quadrillion', ' quintillion'], i = 0;
+  while (i < names.length - 1 && Number(x.toPrecision(2)) >= 1000){ x /= 1000; i++; }
+  return Number(x.toPrecision(2)) + names[i] + ' ' + unit;
+}
+function sci(x, unit){
+  var m = x.toExponential(1).split('e');
+  return m[0] + ' times 10 to the power ' + Number(m[1]) + ' ' + unit;
+}
+
+function fillList(id, rows){
+  var dl = document.getElementById(id);
+  dl.innerHTML = '';
+  rows.forEach(function(r){
+    var dt = document.createElement('dt'); dt.textContent = r[0];
+    var dd = document.createElement('dd'); dd.textContent = r[1];
+    dl.appendChild(dt); dl.appendChild(dd);
+  });
+}
+
+function showStrike(s, type){
+  fillList('strike', [
+    ['Peak current', big(s.amps, 'amps') + ', ' + Number(s.typical.toPrecision(2)) + ' times a typical first stroke'],
+    ['Voltage', big(s.volts, 'volts') + (type === 'ic' ? ' between the charged regions of the cloud' : ' between cloud and ground')],
+    ['Peak power', big(s.watts, 'watts') + ', the peak current times the voltage'],
+    ['Energy of the whole flash', big(s.joules, 'joules') + ', or ' + big(s.joules / 3.6e6, 'kilowatt-hours')],
+    ['The same energy in electron volts', sci(s.electronVolts, 'eV')],
+    ['Charge moved', big(s.coulombs, 'coulombs')]
+  ]);
+}
+
 function showReadout(info, extra){
-  var dl = document.getElementById('readout');
   var rows = [
     ['Estimated peak level', fmt(info.peakSPL, 0) + ' dB SPL at the listener'],
     ['Estimated average level', fmt(info.rmsSPL, 0) + ' dB SPL'],
@@ -1050,12 +1205,7 @@ function showReadout(info, extra){
       (info.shadowHeightM > 1 ? ', shadow reaches ' + fmt(info.shadowHeightM, 0) + ' m up at that range' : '')],
     ['Render time', extra.ms + ' ms']
   ];
-  dl.innerHTML = '';
-  rows.forEach(function(r){
-    var dt = document.createElement('dt'); dt.textContent = r[0];
-    var dd = document.createElement('dd'); dd.textContent = r[1];
-    dl.appendChild(dt); dl.appendChild(dd);
-  });
+  fillList('readout', rows);
 }
 
 // Buttons are never disabled while in use: that would throw away keyboard focus.
@@ -1088,7 +1238,7 @@ function generate(){
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
   var p = getParams();
-  say('Generating. This can take a few seconds.');
+  say('Generating. This can take a few seconds, or longer with extreme settings.');
   setTimeout(function(){
     var t0 = Date.now();
     var res;
@@ -1136,8 +1286,12 @@ function generate(){
 
     var dbfs = 20 * Math.log10(Math.max(peak, 1e-9));
     showReadout(res.info, { dbfs: dbfs, clipped: clipped, ms: ms });
+    var strike = res.info.strike, beyond = [];
+    showStrike(strike, p.strikeType);
+    eachControl(function(it){ if (it.nat && (p[it.id] < it.nat[0] || p[it.id] > it.nat[1])) beyond.push(it.label); });
 
-    var msg = 'Generated in ' + ms + ' milliseconds. '
+    var msg = 'Generated in ' + ms + ' milliseconds. ' + limited.join('')
+      + 'Strike of ' + big(strike.amps, 'amps') + ', ' + big(strike.volts, 'volts') + ', ' + big(strike.watts, 'watts') + '. '
       + 'Sound lasts ' + fmt(res.info.durationS, 1) + ' seconds. '
       + 'Estimated peak ' + fmt(res.info.peakSPL, 0) + ' decibels SPL at the listener, '
       + 'digital peak ' + fmt(dbfs, 1) + ' dBFS. '
@@ -1147,7 +1301,9 @@ function generate(){
     if (p.includeDelay && pre > 0) msg += 'Playing after ' + fmt(pre / fs, 1) + ' seconds of silence. ';
     else msg += 'Playing now. ';
     if (dbfs < -35 && p.levelMode === 'phys') msg += 'This is very quiet; raise the output gain or switch the level mode to automatic.';
-    if (clipped) msg += 'The signal was soft limited; lower the output gain.';
+    if (clipped) msg += 'The signal was soft limited, which adds distortion; for a clean sound lower the output gain by '
+      + Math.ceil(dbfs + 2) + ' decibels, or switch the level mode to automatic. ';
+    if (beyond.length) msg += 'Beyond the natural range: ' + beyond.join(', ') + '.';
     say(msg);
 
     ['replay','dl'].forEach(function(id){ document.getElementById(id).disabled = false; });

@@ -23,9 +23,15 @@ async function main() {
   }
   await run("document.getElementById('stop').focus(); document.getElementById('stop').click()");
   check(!await playing() && await run('document.activeElement.id') === 'stop', 'Stop stops, and keeps focus');
-  await run("document.getElementById('humidity').focus(); document.getElementById('humidity').value = '250'; document.getElementById('status').textContent = ''");
-  await altG(); await finished();
-  check(await run("document.getElementById('humidity').value") === '100', 'an out-of-range value is brought into range');
+  await run("document.getElementById('humidity').focus(); document.getElementById('humidity').value = '5000'; document.getElementById('status').textContent = ''");
+  await altG(); let said = await finished();
+  check(await run("document.getElementById('humidity').value") === '1000' && /humidity.*limited to 1000/.test(said), 'a value past the limit is brought into range, and the status says so');
+  await run("document.querySelectorAll('#presets button')[1].click(); document.getElementById('energyKJm').value = '20000'");
+  await altG(); said = await finished();
+  check(await run("document.getElementById('energyKJm').value") === '20000' && /Beyond the natural range: Energy/.test(said), 'energy of 20000 is accepted and reported as beyond the natural range');
+  check(/420 thousand amps, .* volts, .* watts/.test(said) && /limited, .*lower the output gain by \d+/.test(said), 'status gives amps, volts and watts, and says how far to lower the gain');
+  console.log('  ' + said + '\n  ' + (await run("[...document.querySelectorAll('#strike dt')].map(d => d.textContent + ': ' + d.nextSibling.textContent).join('\\n  ')")));
+  check(/Natural range 1 to 100; accepts 0 to 1000/.test(await run("document.getElementById('humidity-hint').textContent")), 'hints give both ranges');
 
   const names = await run("[...document.querySelectorAll('#presets button')].map(b => b.textContent)");
   for (let i = 0; i < names.length; i++) {

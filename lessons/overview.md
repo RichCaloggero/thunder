@@ -92,6 +92,29 @@ A steep jump contains high frequencies. A long pulse contains low ones. More ene
 
 **Try it:** set the energy to 10, then 1000. The second is louder and deeper. To compare the pitch alone, set the level mode to automatic.
 
+### Amps, volts and watts
+
+**In the code:** `electrical`
+
+After each render, the page lists the electrical size of the strike. The heat in each metre goes as the square of the electric charge there, and the current goes as the charge. So both current and voltage follow the square root of the energy:
+
+    peak current = 30,000 amps * sqrt(energy per metre / 100 kJ)
+    charge per metre = 0.001 coulombs * sqrt(energy per metre / 100 kJ)
+    voltage = 2 * total energy / total charge
+    peak power = peak current * voltage
+
+The two starting figures, 30,000 amps and 0.001 coulombs per metre, are typical of a first stroke. The results are estimates of the right order. They do not affect the sound.
+
+An electron volt is a unit of energy, not of voltage. It is the energy one electron gains from one volt, about 1.6 * 10^-19 joules.
+
+### Pushing past nature
+
+Most controls accept values far beyond their natural range, and each hint gives both ranges. At 20,000 kilojoules per metre the relaxation radius is 7.9 metres and the pulse is 46 milliseconds long, so its main pitch is near 22 hertz, at the bottom edge of hearing.
+
+Stronger shocks have steeper fronts. Past 3,000 kilojoules per metre, the pulse goes on getting longer but its front does not, so the strike keeps its crack while its body gets deeper.
+
+**Try it:** load "A few kilometres away", set the level mode to automatic, and generate at 100, then 3000, then 20000.
+
 ### Claps and rumbles
 
 An element side-on to you is all at nearly the same distance, so its sound arrives together and is sharp. An element pointing at you has one end further away, so its sound is spread out. For an element of length L at angle A to your line of sight:

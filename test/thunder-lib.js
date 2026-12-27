@@ -9,6 +9,9 @@ exports.loadCore = function (html) {
   new Function('self', 'module', m[1])(g, undefined);
   const pm = t.match(/var PRESETS = (\[[\s\S]*?\n\]);/);
   g.ThunderCore.PRESETS = new Function('return ' + pm[1])();
+  // the physical controls: nat is the natural range, min and max are what the page accepts
+  const gm = t.match(/var GROUPS = (\[[\s\S]*?\n\]);/);
+  g.ThunderCore.CONTROLS = new Function('return ' + gm[1])().flatMap(x => x.items).filter(x => x.nat);
   return g.ThunderCore;
 };
 
