@@ -90,7 +90,7 @@ The pulse is called an N-wave because a graph of its pressure looks like a capit
 
 A steep jump contains high frequencies. A long pulse contains low ones. More energy means a larger radius, a longer pulse and a deeper sound.
 
-**Try it:** set the energy to 10, then 1000. The second is louder and deeper. To compare the pitch alone, set the level mode to automatic.
+**Try it:** with the level mode on physical, set the energy to 10, then 1000. The second is louder and deeper. To compare the pitch alone, set the level mode to automatic.
 
 ### Amps, volts and watts
 
@@ -163,7 +163,7 @@ Air is normally cooler higher up, and sound travels more slowly in cooler air. T
 
 With the usual cooling of 6.5 degrees per kilometre, the radius is about 87 kilometres. The shadow is only 92 metres high at 4 kilometres, but 1,670 metres high at 17 kilometres. This is why you often see distant lightning without hearing it.
 
-**Try it:** use "Inversion, carries far", then change the lapse rate from −4 to 6.5. Leave the level mode on physical. The second is about 10 decibels quieter.
+**Try it:** use "Inversion, carries far", then change the lapse rate from −4 to 6.5. Make sure the level mode is physical. The second is about 10 decibels quieter.
 
 ## Stage 4: joining the pulses together
 
@@ -224,7 +224,7 @@ The earlier version used eight delay lines that fed back into one another. This 
 2. Set turbulence back to 0.8. Each crack becomes a softer burst.
 3. Set landscape reverberation back to 1. The bursts join into rolling thunder.
 
-Changing one control at a time keeps the same seed, so you are always hearing the same flash. Loading a preset keeps the seed too. To hear a different flash every time, turn on "New seed each time" with Alt+R. Alt+A plays the last sound again.
+Changing one control at a time keeps the same seed, so you are always hearing the same flash. Loading a preset keeps the seed too, along with everything else in the Output group. To hear a different flash every time, turn on "New seed each time" with Alt+R. Alt+A plays the last sound again.
 
 ## Stage 5: finishing
 

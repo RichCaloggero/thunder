@@ -102,12 +102,16 @@
 <p class="note" id="newSeed-hint">On, every generation is a different strike. Off, the lightning stays the same, so you hear only what you changed. The seed itself is in the Output group.</p>
 
 <h2>Presets</h2>
-<p class="note">Each preset sets every parameter at once. Generate afterwards to hear it.</p>
+<p class="note">Each preset sets the whole model at once: discharge, channel, atmosphere and landscape. It leaves everything in the Output group alone, including the seed. Generate afterwards to hear it.</p>
 <div class="row" id="presets"></div>
 
 <h2>Parameters</h2>
-<p class="note">The controls are in five groups that open and close. The page remembers which ones you leave open.</p>
-<form id="params" onsubmit="return false"></form>
+<p class="note">The controls are in five groups that open and close.</p>
+<form id="params" autocomplete="off" onsubmit="return false"></form>
+<div class="row">
+  <button type="button" id="clearSaved" aria-describedby="clearSaved-hint">Clear saved settings</button>
+</div>
+<p class="note" id="clearSaved-hint">This browser remembers which groups are open, and your level mode, output gain, brightness and flash-to-bang choice. This button erases all of that and puts those settings back to normal. The other parameters and the seed are never saved, and stay as they are.</p>
 
 <h2>Computed physics</h2>
 <p class="note" id="readout-note">Figures from the most recent generation.</p>
@@ -1037,12 +1041,22 @@ function rangeText(it){
 function eachControl(fn){ GROUPS.forEach(function(g){ g.items.forEach(fn); }); }
 var form = document.getElementById('params');
 
-// Which groups are open, kept between visits. Storage may be blocked; then the first group opens.
-var OPEN_KEY = 'thunder-open-groups', openGroups = [GROUPS[0].name];
-try { var kept = JSON.parse(localStorage.getItem(OPEN_KEY)); if (Array.isArray(kept)) openGroups = kept; } catch(e){}
+/* Kept between visits in localStorage. Only what differs from the defaults is stored, so
+   putting a setting back to normal also erases it. Other pages on the same site share
+   this storage, so only our own keys are ever touched. If it is blocked, nothing is kept. */
+var OPEN_KEY = 'thunder-open-groups', OUTPUT_KEY = 'thunder-output';
+function recall(key){ try { return JSON.parse(localStorage.getItem(key)); } catch(e){ return null; } }
+function keep(key, value, normal){
+  try {
+    if (JSON.stringify(value) === JSON.stringify(normal)) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch(e){}
+}
+
+var OPEN_DEFAULT = [GROUPS[0].name], openGroups = recall(OPEN_KEY);
+if (!Array.isArray(openGroups)) openGroups = OPEN_DEFAULT;
 function saveOpenGroups(){
-  var names = GROUPS.filter(function(g){ return g.details.open; }).map(function(g){ return g.name; });
-  try { localStorage.setItem(OPEN_KEY, JSON.stringify(names)); } catch(e){}
+  keep(OPEN_KEY, GROUPS.filter(function(g){ return g.details.open; }).map(function(g){ return g.name; }), OPEN_DEFAULT);
 }
 
 // Each group is a details element. The fieldset inside takes its name from the heading in
@@ -1100,8 +1114,9 @@ PRESETS.forEach(function(pr){
   var b = document.createElement('button');
   b.type = 'button'; b.textContent = pr.name;
   b.addEventListener('click', function(){
-    setParams(Object.assign({}, TC.DEFAULTS, EXTRA_DEFAULTS, pr.p,
-      { seed: document.getElementById('seed').value }));          // only the seed controls change the seed
+    var model = Object.assign({}, TC.DEFAULTS, pr.p);
+    delete model.seed;                       // presets set the model, never the Output group
+    setParams(model);
     say('Preset loaded: ' + pr.name + '. Select Generate and play.');
   });
   prow.appendChild(b);
@@ -1136,6 +1151,48 @@ function getParams(){
   return p;
 }
 setParams(Object.assign({}, TC.DEFAULTS, EXTRA_DEFAULTS, PRESETS[1].p));
+
+/* ---------------- remembered output settings ---------------- */
+// Everything in EXTRA_DEFAULTS: level mode, gain, brightness, flash-to-bang delay.
+function saveOutput(){
+  var o = {};
+  Object.keys(EXTRA_DEFAULTS).forEach(function(k){
+    var el = document.getElementById(k);
+    o[k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? parseFloat(el.value) : el.value;
+  });
+  keep(OUTPUT_KEY, o, EXTRA_DEFAULTS);
+}
+(function loadOutput(){
+  var o = recall(OUTPUT_KEY), good = {};
+  if (!o || typeof o !== 'object') return;
+  eachControl(function(it){                          // ignore anything damaged or out of date
+    if (!EXTRA_DEFAULTS.hasOwnProperty(it.id)) return;
+    var v = o[it.id];
+    if (it.type === 'checkbox' ? typeof v === 'boolean'
+      : it.type === 'select' ? it.options.some(function(q){ return q[0] === v; })
+      : typeof v === 'number' && v >= it.min && v <= it.max) good[it.id] = v;
+  });
+  setParams(good);
+})();
+form.addEventListener('input', function(ev){ if (EXTRA_DEFAULTS.hasOwnProperty(ev.target.id)) saveOutput(); });
+
+function resetOutput(){ setParams(EXTRA_DEFAULTS); saveOutput(); }
+var resetRow = document.createElement('div'), resetBtn = document.createElement('button');
+resetRow.className = 'row';
+resetBtn.type = 'button'; resetBtn.id = 'resetOutput'; resetBtn.textContent = 'Reset output settings';
+resetBtn.addEventListener('click', function(){
+  resetOutput();
+  say('Output settings reset: physical level, gain 0, brightness 0, no delay. The seed is unchanged.');
+});
+resetRow.appendChild(resetBtn);
+GROUPS[GROUPS.length - 1].details.querySelector('fieldset').appendChild(resetRow);
+
+document.getElementById('clearSaved').addEventListener('click', function(){
+  resetOutput();
+  GROUPS.forEach(function(g){ g.details.open = OPEN_DEFAULT.indexOf(g.name) >= 0; });
+  saveOpenGroups();
+  say('Saved settings cleared. Output settings are back to normal, and only the ' + OPEN_DEFAULT[0] + ' group is open.');
+});
 
 /* ---------------- audio ---------------- */
 var ctx = null, busy = false, current = null, lastBuf = null, lastInfo = null, lastWav = null;

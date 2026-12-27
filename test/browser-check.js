@@ -52,7 +52,37 @@ async function main() {
   await altA(); check(await seed() === s2, 'playing again does not change the seed');
   await altR(); check(!await boxOn() && (await status()).includes('Keeping seed ' + s2), 'Alt+R turns it off and keeps the last seed');
   await gen(); check(await seed() === s2 && await still(), 'off again: the last strike is kept');
-  await run("document.querySelectorAll('#presets button')[0].click()"); check(await seed() === s2, 'a preset leaves the seed alone');
+  const outputs = () => run("['seed', 'levelMode', 'gainDb', 'brightDb', 'includeDelay'].map(id => { const e = document.getElementById(id); return e.type === 'checkbox' ? e.checked : e.value; }).join()");
+  await run("document.getElementById('levelMode').value = 'auto'; document.getElementById('gainDb').value = -6; document.getElementById('brightDb').value = 4; document.getElementById('includeDelay').checked = true");
+  let kept = true; const model = new Set();
+  for (let i = 0; i < 9; i++) {
+    await run(`document.querySelectorAll('#presets button')[${i}].click()`);
+    kept = kept && await outputs() === s2 + ',auto,-6,4,true';
+    model.add(await run("document.getElementById('distanceKm').value"));
+  }
+  check(kept && model.size === 9, 'every preset changes the model and leaves the seed and other output settings alone');
+  // Remembered settings: typed with real keys, reloaded, damaged, reset and cleared
+  const stored = () => run("JSON.stringify(Object.keys(localStorage).filter(k => k.startsWith('thunder-')).sort())");
+  const reload = async () => { await run('location.reload()'); await sleep(1500); };
+  const setOut = () => run("(() => { const set = (id, k, v) => { const e = document.getElementById(id); e[k] = v; e.dispatchEvent(new Event('input', { bubbles: true })); }; set('levelMode', 'value', 'auto'); set('brightDb', 'value', 4); set('includeDelay', 'checked', true); })()");
+  const press = async id => { await run(`document.getElementById('${id}').focus()`); await page.key('Enter', 'Enter', 13, 0, '\r'); await sleep(200); return run('document.activeElement.id'); };
+  await run("localStorage.setItem('someone-elses', 'keep me')");
+  await setOut(); await run("document.getElementById('gainDb').focus(); document.getElementById('gainDb').select()");
+  await page.key('7', 'Digit7', 55, 0, '7');            // still in the field, so no change event yet
+  await run("document.getElementById('humidity').value = 33"); await reload();
+  const after = await outputs();
+  check(/,auto,7,4,true$/.test(after), 'output settings are remembered after a reload, even without leaving the field');
+  check(!after.startsWith(s2 + ',') && await run("document.getElementById('humidity').value") !== '33', 'the seed and the model are not remembered');
+  await run("document.querySelectorAll('#params details').forEach(d => d.open = true)"); await sleep(200);
+  check(await press('resetOutput') === 'resetOutput' && /,phys,0,0,false$/.test(await outputs()) && await open_() === '11111', 'Reset output settings resets only those, and keeps focus');
+  check(await stored() === '["thunder-open-groups"]', 'and erases them from storage');
+  await setOut(); await run("document.getElementById('humidity').value = 33");
+  check(await press('clearSaved') === 'clearSaved' && /cleared/.test(await status()), 'Clear saved settings reports, and keeps focus');
+  check(await stored() === '[]' && await run("localStorage.getItem('someone-elses')") === 'keep me', 'it erases everything this page saved and nothing else');
+  check(/,phys,0,0,false$/.test(await outputs()) && await open_() === '10000' && await run("document.getElementById('humidity').value") === '33', 'it resets output and groups, and leaves the model alone');
+  await run("localStorage.setItem('thunder-output', '{\"levelMode\":\"nonsense\",\"gainDb\":\"x\",\"brightDb\":999,\"includeDelay\":1}'); localStorage.setItem('thunder-open-groups', '{broken')"); await reload();
+  check(/,phys,0,0,false$/.test(await outputs()) && await open_() === '10000', 'damaged saved settings are ignored');
+  await run("localStorage.clear(); document.querySelectorAll('#params details').forEach(d => d.open = true); window.moves = 0; addEventListener('focusin', () => moves++); addEventListener('focusout', () => moves++)"); await sleep(200);
   await run("document.getElementById('seedBtn').click()"); check(await seed() !== s2, 'the New random seed button changes it once');
   check(await run("document.getElementById('newSeed').labels.length === 1 && !!document.getElementById('newSeed-hint')"), 'the checkbox has a label and a hint');
 
