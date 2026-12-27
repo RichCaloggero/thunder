@@ -14,6 +14,25 @@ async function main() {
   check(await run("[...document.querySelectorAll('#params input, #params select')].every(e => e.labels.length && document.getElementById(e.getAttribute('aria-describedby')))"), 'every control has a label and a hint');
   check(await run("document.getElementById('levelMode').value") === 'phys', 'level mode starts as physical');
 
+  // Groups: collapsible, named, and remembered. Real Tab and Enter keys, and the names the browser gives a screen reader.
+  const open_ = () => run("[...document.querySelectorAll('#params details')].map(d => d.open ? 1 : 0).join('')");
+  const at = () => run("document.activeElement.id || document.activeElement.textContent");
+  check(await open_() === '10000', 'only the first group starts open');
+  await run("document.querySelectorAll('#params summary')[0].focus()");
+  await page.key('Tab', 'Tab', 9); check(await at() === 'strikeType', 'Tab goes from an open group heading to its first control');
+  await run("document.querySelectorAll('#params summary')[1].focus()");
+  await page.key('Tab', 'Tab', 9); check(await at() === 'Atmosphere', 'Tab skips the controls of a closed group');
+  await page.key('Enter', 'Enter', 13, 0, '\r'); await sleep(200);
+  check(await open_() === '10100' && await at() === 'Atmosphere', 'Enter opens a group and keeps focus on its heading');
+  await run('location.reload()'); await sleep(1500);
+  check(await open_() === '10100', 'open groups are remembered after a reload');
+  await run("document.querySelectorAll('#params details').forEach(d => d.open = true)"); await sleep(200);
+  const names5 = 'Discharge,Channel geometry,Atmosphere,Landscape,Output';
+  const tree = (await page.send('Accessibility.getFullAXTree')).nodes.filter(n => !n.ignored && n.role && n.name);
+  const named = role => tree.filter(n => n.role.value === role && names5.split(',').includes(n.name.value)).map(n => n.name.value).join();
+  check(named('group') === names5, 'every group is exposed with its name, once');
+  check(named('heading') === names5, 'every group name is exposed as a heading');
+
   // Alt+G from several places, watching for any focus movement at all
   await run("window.moves = 0; addEventListener('focusin', () => moves++); addEventListener('focusout', () => moves++)");
   for (const id of ['humidity', 'landscape', 'includeDelay', 'gen', 'replay', 'stop']) {

@@ -39,11 +39,12 @@
   button:disabled,button[aria-disabled="true"]{opacity:.5; cursor:default}
   button.primary{background:var(--accent); color:#101318; border-color:var(--accent); font-weight:600}
   @media (prefers-color-scheme: light){ button.primary{color:#fff; background:#8a5a00} }
-  fieldset{
-    border:1px solid var(--line); border-radius:6px; padding:.75rem 1rem 1rem;
-    margin:1rem 0; background:var(--panel);
+  #params details{
+    border:1px solid var(--line); border-radius:6px; margin:.75rem 0; background:var(--panel);
   }
-  legend{font-weight:600; padding:0 .4rem}
+  #params summary{padding:.6rem 1rem; cursor:pointer}
+  #params summary h3{display:inline; margin:0}
+  fieldset{border:0; min-width:0; margin:0; padding:.25rem 1rem 1rem}
   .grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(16rem,1fr)); gap:1rem}
   .ctl label{display:block; font-weight:600; margin-bottom:.15rem}
   .ctl input,.ctl select{
@@ -91,6 +92,7 @@
 <div class="row" id="presets"></div>
 
 <h2>Parameters</h2>
+<p class="note">The controls are in five groups that open and close. The page remembers which ones you leave open.</p>
 <form id="params" onsubmit="return false"></form>
 
 <h2>Computed physics</h2>
@@ -903,7 +905,7 @@ var TC = window.ThunderCore;
    nat is the range found in nature; min and max are what the model will accept.
    The hint for a control with a nat range states both. */
 var GROUPS = [
-  { legend:'Discharge', items:[
+  { name:'Discharge', items:[
     { id:'strikeType', type:'select', label:'Discharge type',
       options:[['cg','Cloud to ground'],['ic','Intracloud']],
       hint:'Cloud to ground gives a sharp onset. Intracloud is longer, more horizontal and further from you, so it is nearly all rumble.' },
@@ -916,7 +918,7 @@ var GROUPS = [
       nat:[15,150], min:0, max:1000, step:5,
       hint:'Typically 40 to 80 milliseconds. Many strokes at very short intervals run together into a buzz.' }
   ]},
-  { legend:'Channel geometry', items:[
+  { name:'Channel geometry', items:[
     { id:'distanceKm', type:'number', label:'Distance to the flash (km)',
       nat:[0.1,30], min:0, max:300, step:0.1,
       hint:'Horizontal distance to the strike point.' },
@@ -935,7 +937,7 @@ var GROUPS = [
       nat:[0,1], min:0, max:5, step:0.05,
       hint:'Sub-metre kinks. This is where the high-frequency crack comes from. It is destroyed by distance, so it only matters close up.' }
   ]},
-  { legend:'Atmosphere', items:[
+  { name:'Atmosphere', items:[
     { id:'tempC', type:'number', label:'Air temperature (°C)', nat:[-20,45], min:-100, max:300, step:1,
       hint:'Affects the speed of sound and the absorption curve.' },
     { id:'humidity', type:'number', label:'Relative humidity (%)', nat:[1,100], min:0, max:1000, step:1,
@@ -945,7 +947,7 @@ var GROUPS = [
     { id:'turbulence', type:'number', label:'Turbulence', nat:[0,3], min:0, max:30, step:0.1,
       hint:'Scattering by eddies. Smears each arrival into its neighbours, more so with distance. 0 leaves every pulse sharp and separate.' }
   ]},
-  { legend:'Landscape', items:[
+  { name:'Landscape', items:[
     { id:'landscape', type:'select', label:'Surroundings',
       options:[['open','Open plain'],['forest','Forest edge'],['hills','Rolling hills'],
                ['mountains','Mountain valley'],['town','Town, among buildings']],
@@ -957,7 +959,7 @@ var GROUPS = [
       nat:[0,1], min:0, max:5, step:0.05,
       hint:'0 is deep snow, about 0.4 is grass, 1 is water or wet tarmac. Soft ground also dulls the reflected sound. Produces comb filtering. Above 1 the ground returns more than it receives.' }
   ]},
-  { legend:'Output', items:[
+  { name:'Output', items:[
     { id:'seed', type:'number', label:'Random seed', min:1, max:999999999, step:1,
       hint:'The same seed gives the same channel every time.' },
     { id:'levelMode', type:'select', label:'Level mode',
@@ -1020,9 +1022,25 @@ function rangeText(it){
 }
 function eachControl(fn){ GROUPS.forEach(function(g){ g.items.forEach(fn); }); }
 var form = document.getElementById('params');
-GROUPS.forEach(function(g){
+
+// Which groups are open, kept between visits. Storage may be blocked; then the first group opens.
+var OPEN_KEY = 'thunder-open-groups', openGroups = [GROUPS[0].name];
+try { var kept = JSON.parse(localStorage.getItem(OPEN_KEY)); if (Array.isArray(kept)) openGroups = kept; } catch(e){}
+function saveOpenGroups(){
+  var names = GROUPS.filter(function(g){ return g.details.open; }).map(function(g){ return g.name; });
+  try { localStorage.setItem(OPEN_KEY, JSON.stringify(names)); } catch(e){}
+}
+
+// Each group is a details element. The fieldset inside takes its name from the heading in
+// the summary, so a screen reader announces the group on tabbing into it.
+GROUPS.forEach(function(g, gi){
+  var det = g.details = document.createElement('details');
+  det.open = openGroups.indexOf(g.name) >= 0;
+  var sum = document.createElement('summary'), head = document.createElement('h3');
+  head.id = 'group-' + (gi + 1); head.textContent = g.name;
+  sum.appendChild(head); det.appendChild(sum);
   var fs = document.createElement('fieldset');
-  var lg = document.createElement('legend'); lg.textContent = g.legend; fs.appendChild(lg);
+  fs.setAttribute('aria-labelledby', head.id);
   var grid = document.createElement('div'); grid.className = 'grid';
   g.items.forEach(function(it){
     var wrap = document.createElement('div');
@@ -1050,8 +1068,10 @@ GROUPS.forEach(function(g){
     grid.appendChild(wrap);
   });
   fs.appendChild(grid);
-  form.appendChild(fs);
+  det.appendChild(fs);
+  form.appendChild(det);
 });
+GROUPS.forEach(function(g){ g.details.addEventListener('toggle', saveOpenGroups); });
 
 var seedRow = document.createElement('div');
 seedRow.className = 'row';

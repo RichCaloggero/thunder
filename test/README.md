@@ -20,7 +20,7 @@ Run these from the project folder.
 - `bun test/compare.js distances` renders one flash at 1, 2, 3 and 5 km, with and without the landscape.
 - `bun test/stress.js` tries random and extreme settings for 45 seconds, looking for crashes, silence or invalid output. These stay within the natural ranges.
 - `bun test/stress.js 100 45 extreme` does the same far outside the natural ranges. It also checks that more energy is always louder.
-- `bun test/browser-check.js` opens the page in a hidden browser and runs every preset with real key presses. It checks that Alt+G plays, that focus stays where it was, and that every control has a label and a hint.
+- `bun test/browser-check.js` opens the page in a hidden browser and runs every preset with real key presses. It checks that Alt+G plays, that focus stays where it was, that the parameter groups open, close and are remembered, and that every control has a label and a hint.
 - `bun test/lesson-check.js` checks the first lesson, "Why does thunder last so long?" It works out every figure in the text again, times each sound from its samples, and tries the page in a hidden browser. Add `wav` to write the sounds to `test/output`.
 - `bun test/lesson2-check.js` does the same kind of checks for the second lesson, "Why is thunder so deep?"
 - `bun test/lesson3-check.js` checks the third, "Why does distant thunder lose its crack?" It also compares the lesson's air absorption with the synthesizer's.
